@@ -95,7 +95,7 @@ O:      .space OV_BYTES
 
         .globl kTbOrder
 kTbOrder:       .long T_RECT, T_ELLIPSE, T_LINE, T_ARROW, T_PEN, T_MARKER, T_MOSAIC, T_TEXT, T_NUMBER, T_SPOT, T_LENS
-                .long -1, B_UNDO, B_REDO, -1, B_LONG, B_OCR, B_OCRCOPY, B_PIN, B_SAVE, B_CLOSE, B_OK
+                .long -1, B_UNDO, B_REDO, -1, B_LONG, B_REC, B_OCR, B_OCRCOPY, B_PIN, B_SAVE, B_CLOSE, B_OK
 .Ltb_end:
         .if .Ltb_end - kTbOrder - 4 * TB_ITEMS
         .error "TB_ITEMS is not the number of entries of kTbOrder"
@@ -1923,6 +1923,15 @@ FUNC anno_render
         mov r9d, dword ptr [rbx + AN_SIZE]
         cmp dword ptr [rbx + AN_TOOL], T_LENS
         je 5f
+        mov eax, dword ptr [rbx + AN_MOSAIC_SEED]
+        test eax, eax
+        jz .Lar_pixelate
+        mov rdx, r8                     /* area, block size, seed; no source pixels */
+        mov r8d, r9d
+        mov r9d, eax
+        call d_random_mosaic
+        jmp .Lar_ret
+.Lar_pixelate:
         call d_mosaic
         jmp .Lar_ret
 5:      call d_lens                     /* leaves the RECT as it is: */
