@@ -15,12 +15,19 @@ set CF=-Isrc -Ires -std=c11 -Os -Wall -Wextra -Wno-unused-parameter -Wno-missing
 set LDFLAGS=-nostdlib -nostartfiles -e start -s -Wl,--gc-sections -Wl,--nxcompat -Wl,--dynamicbase ^
  -Wl,--high-entropy-va
 
+rem a release build names its own repo for the update check and writes elsewhere
+rem SNIPLITE_OUT: the exe's path (default build\sniplite.exe)
+rem SNIPLITE_UPDATE_REPO: "/owner/repo" the update check asks (default: official)
+if not defined SNIPLITE_OUT set "SNIPLITE_OUT=build\sniplite.exe"
+set "XCF="
+if defined SNIPLITE_UPDATE_REPO set XCF=-DUPDATE_REPO=L\"%SNIPLITE_UPDATE_REPO%\"
+
 echo [1/4] compiling resources
 windres --input-format=rc -O coff -I res res\sniplite.rc build\sniplite.res || exit /b 1
 windres --input-format=rc -O coff -I res -DSNIPLITE_CLI res\sniplite.rc build\cli.res || exit /b 1
 
 echo [2/4] compiling sniplite.exe (this one takes a while)
-gcc %CF% -Wl,--subsystem,windows -o build\sniplite.exe src\start.S src\main.c src\ov_base.S src\ov_edit.S ^
+gcc %CF% %XCF% -Wl,--subsystem,windows -o %SNIPLITE_OUT% src\start.S src\main.c src\ov_base.S src\ov_edit.S ^
  src\ov_paint.S src\ov_show.S src\ov_input.S src\present.S src\shot.S src\draw.S src\pin.c src\image.S src\image_file.c ^
  src\config.c src\ini.c src\settings.c src\ripple.c src\update.c src\uninstall.c src\util.c src\ipc.c src\lang.c src\crt.c ^
  src\ocr.c src\ocr_ui.c src\ocr_table.c src\ocr_get.c src\scroll.c src\snap.c src\rec.c src\hdr.c src\image_edit.c ^
