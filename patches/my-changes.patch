@@ -27,8 +27,1095 @@ index 3fd6792..63d6f9b 100644
  windres --input-format=rc -O coff -I res -I build res\setup.rc build\setup.res || exit /b 1
  gcc %CF% -DSETUP -Wl,--subsystem,windows -o build\sniplite_win_setup_amd64.exe src\start.S src\setup.c ^
   src\util.c src\lang.c src\ini.c src\crt.c build\setup.res %LDFLAGS% -lkernel32 -luser32 -lgdi32 -lole32 -lshell32 -ladvapi32 -luuid -lgcc ^
+diff --git a/patches/my-changes.patch b/patches/my-changes.patch
+new file mode 100644
+index 0000000..4c6194f
+--- /dev/null
++++ b/patches/my-changes.patch
+@@ -0,0 +1,1081 @@
++﻿diff --git a/build.bat b/build.bat
++index 3fd6792..63d6f9b 100644
++--- a/build.bat
+++++ b/build.bat
++@@ -15,18 +15,23 @@ set CF=-Isrc -Ires -std=c11 -Os -Wall -Wextra -Wno-unused-parameter -Wno-missing
++ set LDFLAGS=-nostdlib -nostartfiles -e start -s -Wl,--gc-sections -Wl,--nxcompat -Wl,--dynamicbase ^
++  -Wl,--high-entropy-va
++ 
+++echo [1/4] compiling resources
++ windres --input-format=rc -O coff -I res res\sniplite.rc build\sniplite.res || exit /b 1
++ windres --input-format=rc -O coff -I res -DSNIPLITE_CLI res\sniplite.rc build\cli.res || exit /b 1
++ 
+++echo [2/4] compiling sniplite.exe (this one takes a while)
++ gcc %CF% -Wl,--subsystem,windows -o build\sniplite.exe src\start.S src\main.c src\ov_base.S src\ov_edit.S ^
++  src\ov_paint.S src\ov_show.S src\ov_input.S src\present.S src\shot.S src\draw.S src\pin.c src\image.S src\image_file.c ^
++  src\config.c src\ini.c src\settings.c src\ripple.c src\update.c src\uninstall.c src\util.c src\ipc.c src\lang.c src\crt.c ^
++- src\ocr.c src\ocr_ui.c src\ocr_table.c src\ocr_get.c src\scroll.c src\snap.c src\rec.c src\hdr.c src\image_edit.c build\sniplite.res ^
+++ src\ocr.c src\ocr_ui.c src\ocr_table.c src\ocr_get.c src\scroll.c src\snap.c src\rec.c src\hdr.c src\image_edit.c ^
+++ src\text_wrap.c build\sniplite.res ^
++  %LDFLAGS% -lkernel32 -luser32 -lgdi32 -ldwmapi -limm32 -luuid -lgcc || exit /b 1
+++echo [3/4] compiling sniplite.com
++ gcc %CF% -DCONSOLE -Wl,--subsystem,console -o build\sniplite.com src\start.S src\cli.c src\update.c src\util.c ^
++  src\ipc.c src\lang.c src\ini.c src\crt.c build\cli.res %LDFLAGS% -lkernel32 -luser32 -lgdi32 -lgcc || exit /b 1
++ 
++ rem The installer carries both files above as resources, so it is built last.
+++echo [4/4] compiling the installer
++ windres --input-format=rc -O coff -I res -I build res\setup.rc build\setup.res || exit /b 1
++ gcc %CF% -DSETUP -Wl,--subsystem,windows -o build\sniplite_win_setup_amd64.exe src\start.S src\setup.c ^
++  src\util.c src\lang.c src\ini.c src\crt.c build\setup.res %LDFLAGS% -lkernel32 -luser32 -lgdi32 -lole32 -lshell32 -ladvapi32 -luuid -lgcc ^
++diff --git a/src/ov_base.S b/src/ov_base.S
++index d3d8a4e..5c27a77 100644
++--- a/src/ov_base.S
+++++ b/src/ov_base.S
++@@ -1197,8 +1197,7 @@ FUNC text_box
++         mov rsi, rdx                    /* t */
++         mov edi, r8d                    /* n */
++         mov r13, r9                     /* pos */
++-        test edi, edi
++-        js .Ltb_measure
+++        jmp .Ltb_measure                /* 自动折行后不再用旧的按 \n 分行的缓存 */
++         mov ebp, dword ptr [rsp + TB_PX]
++         lea rbx, [rip + .Ltc]
++         lea r15, [rbx + TC_COUNT * TC_BYTES]
++@@ -1225,6 +1224,43 @@ FUNC text_box
++         cmp rbx, r15
++         jb .Ltb_look
++ .Ltb_measure:
+++        mov rcx, rsi                    /* t */
+++        mov edx, edi                    /* n */
+++        mov r8d, dword ptr [rsp + TB_PX] /* px */
+++        mov r9d, r13d                   /* pos.x：折行左边界 */
+++        call text_wrap                  /* 自动折行：选区右边界内换行 */
+++        mov r15d, eax                   /* lines */
+++        test r15d, r15d
+++        jg 1f
+++        mov r15d, 1                     /* 排版失败：空盒 */
+++        xor ebp, ebp
+++        mov dword ptr [rsp + TB_LAST], ebp
+++        mov ecx, dword ptr [rip + tw_lh]
+++        test ecx, ecx
+++        jg 5f
+++        mov ecx, 1
+++5:      mov dword ptr [rsp + TB_TMH], ecx
+++        jmp .Ltb_result
+++1:      mov ecx, dword ptr [rip + tw_lh]
+++        test ecx, ecx
+++        jg 2f
+++        mov ecx, 1
+++2:      mov dword ptr [rsp + TB_TMH], ecx
+++        mov r11, qword ptr [rip + tw_w]
+++        xor ebp, ebp                    /* 最宽的一行 */
+++        xor eax, eax
+++3:      cmp eax, r15d
+++        jge 4f
+++        mov edx, dword ptr [r11 + rax*4]
+++        cmp ebp, edx
+++        cmovl ebp, edx
+++        inc eax
+++        jmp 3b
+++4:      lea eax, [r15 - 1]
+++        mov edx, dword ptr [r11 + rax*4]
+++        mov dword ptr [rsp + TB_LAST], edx /* 最后一行的宽度 */
+++        jmp .Ltb_result
+++.Ltb_measure_old:
++         mov dword ptr [rsp + TB_FAIL], 0
++         mov ecx, dword ptr [rsp + TB_PX]
++         xor edx, edx
++@@ -1454,6 +1490,58 @@ FUNC anno_bounds
++         lea r9d, [rdx + 1]
++         mov ecx, dword ptr [rsi + AN_SIZE]
++         add ecx, 3
+++        cmp dword ptr [rsi + AN_NTEXT], 0       /* a caption: its box joins the disc's */
+++        jle .Lab_inflate
+++        cmp qword ptr [rsi + AN_TEXT], 0
+++        je .Lab_inflate
+++        sub eax, ecx
+++        sub edx, ecx
+++        add r8d, ecx
+++        add r9d, ecx
+++        STORE_RECT rbx, eax, edx, r8d, r9d
+++        mov eax, dword ptr [r11 + PT_X]         /* px = max(8, r + r / 4) */
+++        mov ecx, dword ptr [rsi + AN_SIZE]
+++        mov r10d, ecx
+++        shr r10d, 2
+++        add r10d, ecx
+++        cmp r10d, 8
+++        jge 6f
+++        mov r10d, 8
+++6:      mov ecx, dword ptr [rsi + AN_SIZE]      /* pos = (cx + r + r / 2 + 3, cy) */
+++        mov r8d, ecx
+++        shr r8d, 1
+++        add r8d, 3
+++        add ecx, r8d
+++        add eax, ecx
+++        mov edx, dword ptr [r11 + PT_Y]
+++        shl rdx, 32
+++        mov ecx, eax
+++        or rdx, rcx
+++        mov r9, rdx
+++        lea rcx, [rsp + AB_TMP]
+++        mov rdx, qword ptr [rsi + AN_TEXT]
+++        mov r8d, dword ptr [rsi + AN_NTEXT]
+++        mov dword ptr [rsp + 32], r10d
+++        mov qword ptr [rsp + 40], 0
+++        mov qword ptr [rsp + 48], 0
+++        call text_box
+++        mov eax, dword ptr [rbx + RC_L]
+++        mov ecx, dword ptr [rsp + AB_TMP + RC_L]
+++        cmp eax, ecx
+++        cmovg eax, ecx
+++        mov edx, dword ptr [rbx + RC_T]
+++        mov ecx, dword ptr [rsp + AB_TMP + RC_T]
+++        cmp edx, ecx
+++        cmovg edx, ecx
+++        mov r8d, dword ptr [rbx + RC_R]
+++        mov ecx, dword ptr [rsp + AB_TMP + RC_R]
+++        cmp r8d, ecx
+++        cmovl r8d, ecx
+++        mov r9d, dword ptr [rbx + RC_B]
+++        mov ecx, dword ptr [rsp + AB_TMP + RC_B]
+++        cmp r9d, ecx
+++        cmovl r9d, ecx
+++        mov ecx, 3
++         jmp .Lab_inflate
++ .Lab_text:                              /* glyphs like j and f overhang the measured box */
++         lea rcx, [rsp + AB_TMP]
++@@ -1606,17 +1694,33 @@ FUNC anno_bounds
++         ret
++ ENDF
++ 
++-/* void text_draw(HDC dc, const WCHAR *t, int n, POINT pos, int px, uint32_t color) */
++-#define TD_FRAME 72
++-#define TD_OLD 40
++-#define TD_RC 48
++-#define TD_PX (TD_FRAME + 32 + 40)
+++/* void text_draw(HDC dc, const WCHAR *t, int n, POINT pos, int px, uint32_t color):
+++ * 自动折行（选区右边界内）后逐行绘制。文字加粗，白色描边，描边外再罩一圈很淡
+++ * 的黑影，这样在浅色、深色和花哨的背景上都能看清。 */
+++#define TD_FRAME 152
+++#define TD_RC 40
+++#define TD_RAD2 56                      /* 本遍的半径（描边宽度，或 0） */
+++#define TD_MAXR2 60                     /* 半径的平方 */
+++#define TD_SY 64                        /* 纵向偏移 */
+++#define TD_SX 68                        /* 横向偏移 */
+++#define TD_YY 72                        /* 纵向偏移的平方 */
+++#define TD_PASS 76                      /* 0 黑影，1 白边，2 正文 */
+++#define TD_TP 80                        /* 本行文字 */
+++#define TD_CNT 88                       /* 本行字符数 */
+++#define TD_BX 92                        /* 本行左边界 */
+++#define TD_BY 96                        /* 本行顶部 */
+++#define TD_RAD 100                      /* 描边宽度 */
+++#define TD_PX (TD_FRAME + 64 + 40)
++ #define TD_COLOR (TD_PX + 8)
++ FUNC text_draw
++         PUSHREG rbx
++         PUSHREG rsi
++         PUSHREG rdi
+++        PUSHREG rbp
++         PUSHREG r12
+++        PUSHREG r13
+++        PUSHREG r14
+++        PUSHREG r15
++         ALLOC TD_FRAME
++         ENDPROLOG
++         test r8d, r8d
++@@ -1625,42 +1729,158 @@ FUNC text_draw
++         mov rsi, rdx
++         mov edi, r8d
++         mov r12, r9
++-        mov ecx, dword ptr [rsp + TD_PX]
++-        xor edx, edx
+++        mov r13d, dword ptr [rsp + TD_PX]
+++        mov rcx, rsi
+++        mov edx, edi
+++        mov r8d, r13d
+++        mov r9d, r12d                   /* pos.x：折行左边界 */
+++        call text_wrap
+++        test eax, eax
+++        jle .Ltd_ret
+++        mov r14d, eax                   /* 行数 */
+++        mov ecx, r13d
+++        mov edx, 1                      /* 加粗 */
++         call get_font
++         mov rcx, rbx
++         mov rdx, rax
++         API SelectObject
++-        mov qword ptr [rsp + TD_OLD], rax
+++        mov r15, rax                    /* 旧字体 */
++         mov rcx, rbx
++         mov edx, OB_TRANSPARENT
++         API SetBkMode
+++        /* 描边 = px / 12 像素，落在 1..3 之间 */
+++        mov eax, r13d
+++        cdq
+++        mov ecx, 12
+++        idiv ecx
+++        test eax, eax
+++        jg .Ltd_rad_min
+++        mov eax, 1
+++.Ltd_rad_min:
+++        cmp eax, 3
+++        jle .Ltd_rad_ok
+++        mov eax, 3
+++.Ltd_rad_ok:
+++        mov dword ptr [rsp + TD_RAD], eax
+++        mov dword ptr [rsp + TD_PASS], 0
+++.Ltd_pass:
+++        mov eax, dword ptr [rsp + TD_PASS]
+++        cmp eax, 3
+++        jge .Ltd_done
+++        /* 半径：黑影比描边多 1 像素，白边等于描边，正文不偏移 */
+++        mov ecx, dword ptr [rsp + TD_RAD]
+++        test eax, eax
+++        jne .Ltd_p_not0
+++        inc ecx
+++        jmp .Ltd_p_rad
+++.Ltd_p_not0:
+++        cmp eax, 1
+++        je .Ltd_p_rad
+++        xor ecx, ecx
+++.Ltd_p_rad:
+++        mov dword ptr [rsp + TD_RAD2], ecx
+++        mov eax, ecx
+++        imul eax, eax
+++        mov dword ptr [rsp + TD_MAXR2], eax
+++        /* 颜色：黑影、白边、正文色 */
+++        mov eax, dword ptr [rsp + TD_PASS]
+++        mov edx, 0xFFFFFF
+++        test eax, eax
+++        je .Ltd_p_black
+++        cmp eax, 1
+++        je .Ltd_p_setcolor
++         mov edx, dword ptr [rsp + TD_COLOR]
++-        bswap edx                       /* cref */
++-        shr edx, 8
+++        jmp .Ltd_p_setcolor
+++.Ltd_p_black:
+++        xor edx, edx
+++.Ltd_p_setcolor:
+++        mov eax, edx
+++        bswap eax
+++        shr eax, 8                      /* cref */
++         mov rcx, rbx
+++        mov edx, eax
++         API SetTextColor
++-        mov eax, r12d
++-        mov rdx, r12
++-        shr rdx, 32
++-        mov dword ptr [rsp + TD_RC + RC_L], eax
+++        xor ebp, ebp                    /* 行号 */
+++.Ltd_line:
+++        cmp ebp, r14d
+++        jge .Ltd_pass_next
+++        mov r11, qword ptr [rip + tw_start]
+++        mov eax, dword ptr [r11 + rbp*4]
+++        mov r10, qword ptr [rip + tw_end]
+++        mov ecx, dword ptr [r10 + rbp*4]
+++        sub ecx, eax                    /* 本行字符数 */
+++        mov dword ptr [rsp + TD_CNT], ecx
+++        lea rdx, [rsi + rax*2]
+++        mov qword ptr [rsp + TD_TP], rdx
+++        mov eax, dword ptr [rip + tw_lh]
+++        imul eax, ebp
+++        mov r9d, r12d                   /* x */
+++        mov dword ptr [rsp + TD_BX], r9d
+++        mov rcx, r12
+++        shr rcx, 32
+++        add ecx, eax                    /* 本行顶部 y */
+++        mov dword ptr [rsp + TD_BY], ecx
+++        mov eax, dword ptr [rsp + TD_RAD2]
+++        neg eax
+++        mov dword ptr [rsp + TD_SY], eax
+++.Ltd_sy:
+++        mov eax, dword ptr [rsp + TD_SY]
+++        cmp eax, dword ptr [rsp + TD_RAD2]
+++        jg .Ltd_line_next
+++        mov edx, eax
+++        imul edx, edx
+++        mov dword ptr [rsp + TD_YY], edx
+++        mov eax, dword ptr [rsp + TD_RAD2]
+++        neg eax
+++        mov dword ptr [rsp + TD_SX], eax
+++.Ltd_sx:
+++        mov eax, dword ptr [rsp + TD_SX]
+++        cmp eax, dword ptr [rsp + TD_RAD2]
+++        jg .Ltd_sy_next
+++        mov edx, eax
+++        imul edx, edx
+++        add edx, dword ptr [rsp + TD_YY] /* dx*dx + dy*dy */
+++        cmp edx, dword ptr [rsp + TD_MAXR2]
+++        jg .Ltd_sx_next
+++        mov ecx, dword ptr [rsp + TD_BX]
+++        add ecx, eax
+++        mov dword ptr [rsp + TD_RC + RC_L], ecx
+++        mov edx, dword ptr [rsp + TD_BY]
+++        add edx, dword ptr [rsp + TD_SY]
++         mov dword ptr [rsp + TD_RC + RC_T], edx
++-        add eax, 32000
+++        add ecx, 32000
+++        mov dword ptr [rsp + TD_RC + RC_R], ecx
++         add edx, 32000
++-        mov dword ptr [rsp + TD_RC + RC_R], eax
++         mov dword ptr [rsp + TD_RC + RC_B], edx
++         mov rcx, rbx
++-        mov rdx, rsi
++-        mov r8d, edi
+++        mov rdx, qword ptr [rsp + TD_TP]
+++        mov r8d, dword ptr [rsp + TD_CNT]
++         lea r9, [rsp + TD_RC]
++         mov dword ptr [rsp + 32], OB_DT_TEXT
++         API DrawTextW
+++.Ltd_sx_next:
+++        inc dword ptr [rsp + TD_SX]
+++        jmp .Ltd_sx
+++.Ltd_sy_next:
+++        inc dword ptr [rsp + TD_SY]
+++        jmp .Ltd_sy
+++.Ltd_line_next:
+++        inc ebp
+++        jmp .Ltd_line
+++.Ltd_pass_next:
+++        inc dword ptr [rsp + TD_PASS]
+++        jmp .Ltd_pass
+++.Ltd_done:
++         mov rcx, rbx
++-        mov rdx, qword ptr [rsp + TD_OLD]
+++        mov rdx, r15
++         API SelectObject
++ .Ltd_ret:
++         add rsp, TD_FRAME
+++        pop r15
+++        pop r14
+++        pop r13
++         pop r12
+++        pop rbp
++         pop rdi
++         pop rsi
++         pop rbx
++@@ -1685,6 +1905,7 @@ ENDF
++ #define AR_NUM 80                       /* the number's digits end at AR_NUM + 24 */
++ #define AR_N 104
++ #define AR_OLD 112
+++#define AR_LH 120                       /* the number's caption: its line height */
++ FUNC anno_render
++         PUSHREG rbx
++         PUSHREG rsi
++@@ -2002,6 +2223,97 @@ FUNC anno_render
++         mov rcx, rdi
++         mov rdx, qword ptr [rsp + AR_OLD]
++         API SelectObject
+++        /* its caption, right of the disc, with an arrow from the disc to it */
+++        cmp dword ptr [rbx + AN_NTEXT], 0
+++        jle .Lar_flush
+++        cmp qword ptr [rbx + AN_TEXT], 0
+++        je .Lar_flush
+++        mov ecx, dword ptr [rbx + AN_SIZE]      /* px = max(8, r + r / 4), the digits' size */
+++        mov eax, ecx
+++        shr eax, 2
+++        add eax, ecx
+++        cmp eax, 8
+++        jge 6f
+++        mov eax, 8
+++6:      mov dword ptr [rsp + AR_N], eax
+++        mov r11, qword ptr [rbx + AN_PT]
+++        mov ecx, dword ptr [rbx + AN_SIZE]      /* label.x = cx + r + r / 2 + 3 */
+++        mov eax, ecx
+++        shr eax, 1
+++        add eax, 3
+++        add eax, ecx
+++        add eax, dword ptr [r11 + PT_X]
+++        mov edx, dword ptr [r11 + PT_Y]
+++        shl rdx, 32
+++        mov ecx, eax
+++        or rdx, rcx
+++        mov qword ptr [rsp + AR_OLD], rdx       /* the label's start; its line's middle */
+++        lea rcx, [rsp + AR_RC]                  /* text_box(&rc, t, n, pos, px, NULL, &lh) */
+++        mov rdx, qword ptr [rbx + AN_TEXT]
+++        mov r8d, dword ptr [rbx + AN_NTEXT]
+++        mov r9, qword ptr [rsp + AR_OLD]
+++        mov eax, dword ptr [rsp + AR_N]
+++        mov dword ptr [rsp + 32], eax
+++        mov qword ptr [rsp + 40], 0
+++        lea rax, [rsp + AR_LH]
+++        mov qword ptr [rsp + 48], rax
+++        call text_box
+++        mov eax, dword ptr [rsp + AR_LH]        /* pos.y = the middle - lh / 2 */
+++        mov ecx, eax
+++        shr ecx, 31
+++        add eax, ecx
+++        sar eax, 1
+++        mov rdx, qword ptr [rsp + AR_OLD]
+++        mov rcx, rdx
+++        sar rcx, 32
+++        sub ecx, eax
+++        shl rcx, 32
+++        mov edx, edx
+++        or rdx, rcx
+++        mov qword ptr [rsp + AR_OLD], rdx
+++        mov r11, qword ptr [rbx + AN_PT]        /* the arrow: the disc's edge to the text */
+++        mov edx, dword ptr [r11 + PT_Y]
+++        mov ecx, dword ptr [rbx + AN_SIZE]
+++        lea r8d, [rcx + 1]
+++        add r8d, dword ptr [r11 + PT_X]         /* x0 */
+++        mov r9d, dword ptr [rsp + AR_OLD]       /* x1 = the text's left - 3 */
+++        sub r9d, 3
+++        cmp r9d, r8d
+++        jle 7f
+++        xorps xmm1, xmm1
+++        cvtsi2ss xmm1, r8d
+++        xorps xmm2, xmm2
+++        cvtsi2ss xmm2, edx
+++        xorps xmm3, xmm3
+++        cvtsi2ss xmm3, r9d
+++        movss xmm4, dword ptr [rip + .Lf_half]
+++        addss xmm1, xmm4
+++        addss xmm2, xmm4
+++        addss xmm3, xmm4
+++        movaps xmm0, xmm2
+++        addss xmm0, xmm4
+++        movss dword ptr [rsp + 32], xmm0
+++        mov eax, dword ptr [rbx + AN_SIZE]      /* w = max(2, r / 4) */
+++        shr eax, 2
+++        cmp eax, 2
+++        jge 8f
+++        mov eax, 2
+++8:      xorps xmm0, xmm0
+++        cvtsi2ss xmm0, eax
+++        movss dword ptr [rsp + 40], xmm0
+++        mov eax, dword ptr [rbx + AN_COLOR]
+++        mov dword ptr [rsp + 48], eax
+++        mov rcx, rsi
+++        call d_arrow
+++7:      mov rcx, rdi
+++        mov rdx, qword ptr [rbx + AN_TEXT]
+++        mov r8d, dword ptr [rbx + AN_NTEXT]
+++        mov r9, qword ptr [rsp + AR_OLD]
+++        mov eax, dword ptr [rsp + AR_N]
+++        mov dword ptr [rsp + 32], eax
+++        mov eax, dword ptr [rbx + AN_COLOR]
+++        mov dword ptr [rsp + 40], eax
+++        call text_draw
++ .Lar_flush:
++         add rsp, AR_FRAME
++         pop r13
++diff --git a/src/ov_edit.S b/src/ov_edit.S
++index ff5b078..0f822ef 100644
++--- a/src/ov_edit.S
+++++ b/src/ov_edit.S
++@@ -1706,6 +1706,53 @@ FUNC text_begin
++         ret
++ ENDF
++ 
+++/* void text_begin_label(POINT p, int r): the number tool's caption, typed at once.
+++ * p: where the text's line starts and is centered vertically (right of the disc);
+++ * r: the disc's radius, which sizes the text like its digits. */
+++FUNC text_begin_label
+++        PUSHREG rbx
+++        PUSHREG rsi
+++        ALLOC 104                       /* [32..]: text_box's arguments; 64: its box; 88: line height */
+++        ENDPROLOG
+++        mov rbx, rcx
+++        mov esi, edx
+++        call text_begin
+++        mov eax, esi
+++        shr eax, 2
+++        add eax, esi                    /* r + r / 4: the digits' font */
+++        cmp eax, 8
+++        jge 1f
+++        mov eax, 8
+++1:      mov dword ptr OV(OV_TE_PX), eax
+++        mov dword ptr [rsp + 32], eax   /* text_box(L"", 0, p, px, NULL, &lh) */
+++        mov qword ptr [rsp + 40], 0
+++        lea rax, [rsp + 88]
+++        mov qword ptr [rsp + 48], rax
+++        lea rcx, [rsp + 64]
+++        lea rdx, [rip + .Lempty]
+++        xor r8d, r8d
+++        mov r9, rbx
+++        call text_box
+++        mov eax, dword ptr [rsp + 88]   /* lh */
+++        mov ecx, eax
+++        shr ecx, 31
+++        add eax, ecx
+++        sar eax, 1                      /* lh / 2 */
+++        mov rdx, qword ptr OV(OV_TE_POS)
+++        mov rcx, rdx
+++        sar rcx, 32
+++        sub ecx, eax
+++        shl rcx, 32
+++        mov edx, edx
+++        or rdx, rcx
+++        mov qword ptr OV(OV_TE_POS), rdx
+++        call text_caret_create
+++        add rsp, 104
+++        pop rsi
+++        pop rbx
+++        ret
+++ENDF
+++
++ /* void text_edit(int i): type into an existing text annotation again; it is hidden
++  * while the editor shows it */
++ FUNC text_edit
++@@ -1843,6 +1890,8 @@ FUNC text_end
++         cmp dword ptr [rdi + AN_COLOR], ecx
++         jne .Ltn_store
++         mov rcx, qword ptr [rdi + AN_TEXT]
+++        test rcx, rcx
+++        jz .Ltn_store
++         mov rdx, qword ptr OV(OV_TE_BUF)
++         xor r8d, r8d                    /* len > 0: not blank */
++ .Ltn_cmp:
++@@ -1879,8 +1928,10 @@ FUNC text_end
++         mov eax, dword ptr OV(OV_TE_LEN)
++         mov dword ptr [rdi + AN_NTEXT], eax
++         mov eax, dword ptr OV(OV_TE_PX)
+++        cmp dword ptr [rdi + AN_TOOL], T_NUMBER
+++        je 1f                           /* a number keeps its radius: the text only */
++         mov dword ptr [rdi + AN_SIZE], eax
++-        mov eax, dword ptr OV(OV_TE_COLOR)
+++1:      mov eax, dword ptr OV(OV_TE_COLOR)
++         mov dword ptr [rdi + AN_COLOR], eax
++         jmp .Ltn_unpick
++ .Ltn_nocopy:
++@@ -2223,6 +2274,7 @@ ENDF
++ #define IA_FIT 84
++ #define IA_SZ 88                        /* SIZE */
++ #define IA_OLD 96
+++#define IA_LINE 104                     /* 行号 */
++ FUNC text_index_at
++         PUSHREG rbx
++         PUSHREG rsi
++@@ -2230,7 +2282,7 @@ FUNC text_index_at
++         PUSHREG r12
++         PUSHREG r13
++         PUSHREG r14
++-        ALLOC 104
+++        ALLOC 120
++         ENDPROLOG
++         mov rbx, rcx
++         lea rcx, [rsp + IA_BOX]
++@@ -2249,27 +2301,36 @@ FUNC text_index_at
++         adc ecx, 0
++         cdq
++         idiv ecx                        /* the line, from 0 */
++-        xor r12d, r12d                  /* its start */
++-        xor r13d, r13d                  /* its end */
++-1:      cmp r13d, edi
++-        jae 3f
++-        cmp word ptr [rsi + r13*2], 10
++-        je 2f
++-        inc r13d
++-        jmp 1b
++-2:      test eax, eax
++-        jz 3f
++-        dec eax
++-        inc r13d
++-        mov r12d, r13d
++-        jmp 1b
+++        mov dword ptr [rsp + IA_LINE], eax
+++        mov rcx, rsi                    /* t */
+++        mov edx, edi                    /* n */
+++        mov r8d, dword ptr OV(OV_TE_PX)
+++        mov r9d, dword ptr OV(OV_TE_POS + PT_X)
+++        call text_wrap                  /* 自动折行后的行 */
+++        test eax, eax
+++        jle 5f
+++        mov ecx, eax
+++        mov eax, dword ptr [rsp + IA_LINE]
+++        test eax, eax
+++        jge 6f
+++        xor eax, eax                    /* 在文字上方：第一行 */
+++6:      cmp eax, ecx
+++        jb 2f
+++        lea eax, [rcx - 1]              /* 超出：取最后一行 */
+++2:      mov r11, qword ptr [rip + tw_start]
+++        mov r12d, dword ptr [r11 + rax*4] /* 行首 */
+++        mov r11, qword ptr [rip + tw_end]
+++        mov r13d, dword ptr [r11 + rax*4] /* 行尾 */
+++        jmp 3f
+++5:      xor r12d, r12d                  /* 排版失败：整段当一行 */
+++        mov r13d, edi
++ 3:      mov r14d, ebx                   /* x from the line's start */
++         sub r14d, dword ptr OV(OV_TE_POS + PT_X)
++         xor ecx, ecx
++         test r14d, r14d
++         cmovs r14d, ecx
++         mov ecx, dword ptr OV(OV_TE_PX)
++-        xor edx, edx
+++        mov edx, 1                      /* 加粗：与 text_draw 一致 */
++         call get_font
++         mov rcx, qword ptr OV(OV_MDC)
++         mov rdx, rax
++@@ -2330,7 +2391,7 @@ FUNC text_index_at
++         mov rdx, qword ptr [rsp + IA_OLD]
++         API SelectObject
++         mov eax, ebx
++-        add rsp, 104
+++        add rsp, 120
++         pop r14
++         pop r13
++         pop r12
++@@ -2489,45 +2550,41 @@ FUNC text_key
++ .Lk_home:
++         test esi, esi
++         jnz .Lk_first
++-1:      test r12d, r12d
++-        jz .Lk_set
++-        cmp word ptr [r8 + r12*2 - 2], 10
++-        je .Lk_set
++-        dec r12d
++-        jmp 1b
+++        lea rcx, [rsp + 56]             /* 折行后：到本可视行首 */
+++        TEXTBOX_TE 72, 80
+++        mov edx, dword ptr [rsp + 76]
+++        mov eax, 0x80000001
+++        mov ecx, eax
+++        shl rdx, 32
+++        or rcx, rdx
+++        call text_index_at
+++        mov r12d, eax
+++        jmp .Lk_set
++ .Lk_end:
++         test esi, esi
++         jnz .Lk_last
++-1:      cmp r12d, r9d
++-        jae .Lk_set
++-        cmp word ptr [r8 + r12*2], 10
++-        je .Lk_set
++-        inc r12d
++-        jmp 1b
+++        lea rcx, [rsp + 56]             /* 折行后：到本可视行尾 */
+++        TEXTBOX_TE 72, 80
+++        mov edx, dword ptr [rsp + 76]
+++        mov eax, 0x7FFFFFFF
+++        mov ecx, eax
+++        shl rdx, 32
+++        or rcx, rdx
+++        call text_index_at
+++        mov r12d, eax
+++        jmp .Lk_set
++ .Lk_up:
++-        mov eax, r12d
++-1:      test eax, eax
++-        jz .Lk_first
++-        dec eax
++-        cmp word ptr [r8 + rax*2], 10
++-        jne 1b
++         mov ebx, -1                     /* the line above: the caret's y - 1 */
++         jmp .Lk_vert
++ .Lk_first:
++         xor r12d, r12d
++         jmp .Lk_set
++ .Lk_down:
++-        mov eax, r12d
++-1:      cmp eax, r9d
++-        jae .Lk_last
++-        cmp word ptr [r8 + rax*2], 10
++-        je 2f
++-        inc eax
++-        jmp 1b
+++        xor ebx, ebx                    /* the line below: the caret's y + the line height */
+++        jmp .Lk_vert
++ .Lk_last:
++         mov r12d, r9d
++         jmp .Lk_set
++-2:      xor ebx, ebx                    /* the line below: the caret's y + the line height */
++ .Lk_vert:
++         lea rcx, [rsp + 56]
++         TEXTBOX_TE 72, 80
++@@ -2572,7 +2629,8 @@ ENDF
++ #define SP_OLD 120
++ #define SP_A 128                        /* the line's part: [SP_A, SP_B) */
++ #define SP_B 132
++-#define SP_EOL 136                      /* width of the selection marker for a line break */
+++#define SP_LS 136                       /* 行首 */
+++#define SP_EOL 140                      /* 行尾换行符处的选中标记宽度 */
++ FUNC text_sel_paint
++         PUSHREG rbx
++         PUSHREG rsi
++@@ -2605,35 +2663,44 @@ FUNC text_sel_paint
++         shr eax, 8
++         mov dword ptr [rsp + SP_HT], eax
++         mov ecx, dword ptr OV(OV_TE_PX)
++-        xor edx, edx
+++        mov edx, 1                      /* 加粗：与 text_draw 一致 */
++         call get_font
++         mov rcx, qword ptr OV(OV_MDC)
++         mov rdx, rax
++         API SelectObject
++         mov qword ptr [rsp + SP_OLD], rax
++         mov rsi, qword ptr OV(OV_TE_BUF)
++-        xor r14d, r14d                  /* the line's start */
++-        mov r15d, dword ptr OV(OV_TE_POS + PT_Y)
+++        xor r14d, r14d                  /* 行号 */
+++        mov r15d, dword ptr OV(OV_TE_POS + PT_Y) /* 行顶部 y */
++ .Lsp_line:
++-        mov edi, r14d                   /* its end */
++-1:      cmp edi, dword ptr OV(OV_TE_LEN)
++-        jae 2f
++-        cmp word ptr [rsi + rdi*2], 10
++-        je 2f
++-        inc edi
++-        jmp 1b
++-2:      mov dword ptr [rsp + SP_EOL], 0
+++        mov rcx, rsi
+++        mov edx, dword ptr OV(OV_TE_LEN)
+++        mov r8d, dword ptr OV(OV_TE_PX)
+++        mov r9d, dword ptr OV(OV_TE_POS + PT_X)
+++        call text_wrap                  /* 每次重算：text_draw 也会用这些数组 */
+++        cmp r14d, eax
+++        jae .Lsp_done
+++        mov r11, qword ptr [rip + tw_start]
+++        mov eax, dword ptr [r11 + r14*4]
+++        mov dword ptr [rsp + SP_LS], eax /* 行首 */
+++        mov r11, qword ptr [rip + tw_end]
+++        mov edi, dword ptr [r11 + r14*4] /* 行尾 */
+++        /* 行尾是换行符且在选区内：多画一小段标记 */
+++        mov dword ptr [rsp + SP_EOL], 0
++         cmp edi, dword ptr OV(OV_TE_LEN)
++-        jae 3f                          /* the last line has no line break */
+++        jae .Lsp_noeol                  /* 最后一行没有换行符 */
+++        cmp word ptr [rsi + rdi*2], 10
+++        jne .Lsp_noeol
++         cmp edi, r13d
++-        jae 3f
+++        jae .Lsp_noeol
++         cmp r12d, edi
++-        ja 3f
+++        ja .Lsp_noeol
++         SCALE eax, .Lk4, xmm0, xmm1
++         mov dword ptr [rsp + SP_EOL], eax
++-3:      mov eax, r12d
++-        cmp eax, r14d
++-        cmovb eax, r14d
+++.Lsp_noeol:
+++        mov eax, r12d
+++        cmp eax, dword ptr [rsp + SP_LS]
+++        cmovl eax, dword ptr [rsp + SP_LS]
++         mov ecx, r13d
++         cmp ecx, edi
++         cmova ecx, edi
++@@ -2645,9 +2712,10 @@ FUNC text_sel_paint
++ 4:      mov dword ptr [rsp + SP_A], eax
++         mov dword ptr [rsp + SP_B], ecx
++         mov rcx, qword ptr OV(OV_MDC)
++-        lea rdx, [rsi + r14*2]
+++        mov edx, dword ptr [rsp + SP_LS]
+++        lea rdx, [rsi + rdx*2]
++         mov r8d, eax
++-        sub r8d, r14d
+++        sub r8d, dword ptr [rsp + SP_LS]
++         lea r9, [rsp + SP_SZ]
++         mov qword ptr [r9], 0
++         API GetTextExtentPoint32W
++@@ -2655,9 +2723,10 @@ FUNC text_sel_paint
++         add eax, dword ptr OV(OV_TE_POS + PT_X)
++         mov dword ptr [rsp + SP_RC + RC_L], eax
++         mov rcx, qword ptr OV(OV_MDC)
++-        lea rdx, [rsi + r14*2]
+++        mov edx, dword ptr [rsp + SP_LS]
+++        lea rdx, [rsi + rdx*2]
++         mov r8d, dword ptr [rsp + SP_B]
++-        sub r8d, r14d
+++        sub r8d, dword ptr [rsp + SP_LS]
++         lea r9, [rsp + SP_SZ]
++         mov qword ptr [r9], 0
++         API GetTextExtentPoint32W
++@@ -2689,9 +2758,7 @@ FUNC text_sel_paint
++         mov rcx, rbp
++         call text_draw
++ .Lsp_next:
++-        cmp edi, r13d
++-        jae .Lsp_done
++-        lea r14d, [rdi + 1]
+++        inc r14d
++         add r15d, dword ptr [rsp + SP_LH]
++         jmp .Lsp_line
++ .Lsp_done:
++diff --git a/src/ov_input.S b/src/ov_input.S
++index 31a6f81..54bc8f6 100644
++--- a/src/ov_input.S
+++++ b/src/ov_input.S
++@@ -524,7 +524,11 @@ FUNC on_lbutton_down
++         mov ecx, 1                      /* typing: the click ends the text */
++         call text_end
++         cmp dword ptr [rip + O + OV_TOOL], T_TEXT
++-        jne .Lld_refresh
+++        je .Lld_text_again
+++        cmp dword ptr [rip + O + OV_TOOL], T_NUMBER
+++        je .Lld_number                  /* a number's caption done: the next number there */
+++        jmp .Lld_refresh
+++.Lld_text_again:
++         mov eax, dword ptr [rip + O + OV_NANN]
++         cmp eax, dword ptr [rsp + LD_A + 4]
++         jl .Lld_blank                   /* kept blank, so deleted: nothing of it is left */
++@@ -636,6 +640,7 @@ FUNC on_lbutton_down
++         lea rdx, [rsp + LD_A + AN_CUSTOM]
++         call size_new
++         mov dword ptr [rsp + LD_A + AN_SIZE], eax
+++        mov dword ptr [rsp], eax        /* its radius: commit_anno clears the Anno */
++         call next_number
++         mov dword ptr [rsp + LD_A + AN_NUM], eax
++         lea rcx, [rsp + LD_A]
++@@ -646,6 +651,23 @@ FUNC on_lbutton_down
++         jz 1f
++         xor edx, edx
++         call commit_anno
+++        /* its caption: the editor opens at the disc's right, to be typed at once */
+++        mov eax, dword ptr [rsp]        /* r */
+++        mov edx, eax
+++        shr edx, 1
+++        add edx, 3                      /* the gap to the disc */
+++        add eax, edx
+++        mov ecx, ebx
+++        add ecx, eax                    /* label.x = disc.x + r + gap */
+++        mov rax, rbx
+++        sar rax, 32
+++        shl rax, 32                     /* label.y = the disc's middle */
+++        or rax, rcx
+++        mov rcx, rax
+++        mov edx, dword ptr [rsp]
+++        call text_begin_label
+++        mov eax, dword ptr [rip + O + OV_NANN]  /* the number just added takes the caption */
+++        mov dword ptr [rip + O + OV_TE_EDIT1], eax
++         jmp .Lld_refresh
++ 1:      call anno_free
++ .Lld_refresh:
++diff --git a/src/text_wrap.c b/src/text_wrap.c
++new file mode 100644
++index 0000000..44f676a
++--- /dev/null
+++++ b/src/text_wrap.c
++@@ -0,0 +1,125 @@
+++/* 文字自动折行排版：按截图选区右边界算可用宽度。
+++ * text_box（测量）、text_draw（绘制）、text_index_at（光标）、text_sel_paint（选中高亮）
+++ * 共用这里的行数据，保证四处完全一致。 */
+++#include "common.h"
+++#include "ov_layout.inc"
+++
+++HFONT get_font(int px, int bold); /* ov_base.S */
+++
+++extern uint8_t O[]; /* ov_base.S: 截图覆盖层的状态 */
+++
+++int tw_lh;   /* 行高（像素） */
+++int tw_n;    /* 行数 */
+++int *tw_start; /* 每行首字符 */
+++int *tw_end;   /* 每行尾字符（不含） */
+++int *tw_w;     /* 每行宽度 */
+++
+++static int *tw_buf; /* 三组行数据共用一块内存 */
+++static int tw_cap;
+++
+++static bool is_low_surrogate(int c) { return c >= 0xDC00 && c <= 0xDFFF; }
+++static bool is_high_surrogate(int c) { return c >= 0xD800 && c <= 0xDBFF; }
+++
+++/* 保证行数据容量够 lines 行 */
+++static bool tw_room(int lines)
+++{
+++    if (lines <= tw_cap)
+++        return true;
+++    int cap = tw_cap ? tw_cap : 256;
+++    while (cap < lines)
+++        cap *= 2;
+++    int *p = mem_grow(tw_buf, (size_t)cap * 3 * sizeof(int));
+++    if (!p)
+++        return false;
+++    tw_buf = p;
+++    tw_cap = cap;
+++    tw_start = p;
+++    tw_end = p + cap;
+++    tw_w = p + cap * 2;
+++    return true;
+++}
+++
+++/* 折行排版 t[0..n)，x 为文字左边界：选区右边界到 x 的宽度内贪心折行，
+++ * 遇到换行符换行；英文尽量在空格后断开，中文按字断开。返回行数。 */
+++int text_wrap(const WCHAR *t, int n, int px, int x)
+++{
+++    HDC dc = *(HDC *)(O + OV_MDC);
+++    HFONT f = get_font(px, 1); /* 与 text_draw 一致：文字加粗 */
+++    HGDIOBJ old = f ? SelectObject(dc, f) : 0;
+++    TEXTMETRICW tm;
+++
+++    if (n < 0)
+++        n = 0;
+++    if (!GetTextMetricsW(dc, &tm) || tm.tmHeight <= 0)
+++        tm.tmHeight = px > 0 ? px : 1;
+++    tw_lh = tm.tmHeight;
+++    if (!tw_room(n + 2)) { /* 内存不足：退化成一行 */
+++        tw_n = 0;
+++        if (f)
+++            SelectObject(dc, old);
+++        return 0;
+++    }
+++
+++    RECT *sel = (RECT *)(O + OV_SEL);
+++    int wrapw = (int)sel->right - x; /* 选区右边界：截图的框 */
+++    if (sel->right <= sel->left)
+++        wrapw = 32000; /* 没有选区：不折行 */
+++    else if (wrapw < 8)
+++        wrapw = 8;
+++    if (wrapw > 32000)
+++        wrapw = 32000;
+++
+++    int count = 0, s = 0;
+++    for (;;) {
+++        int seg = s;
+++        while (seg < n && t[seg] != 10)
+++            seg++;
+++        int e;
+++        if (seg == s) {
+++            e = s; /* 空行：连续换行或末尾换行 */
+++        } else {
+++            INT fit = 0;
+++            SIZE sz;
+++            GetTextExtentExPointW(dc, t + s, seg - s, wrapw, &fit, NULL, &sz);
+++            if (fit >= seg - s) {
+++                e = seg; /* 本段放得下 */
+++            } else {
+++                if (fit < 1)
+++                    fit = 1;
+++                e = s + fit;
+++                if (e < seg && is_low_surrogate(t[e]))
+++                    e--; /* 不拆代理对 */
+++                if (e > s && e < seg && t[e] != 32 && t[e - 1] != 32) {
+++                    int k = e - 1; /* 英文退到最近的空格后 */
+++                    while (k > s && t[k] != 32)
+++                        k--;
+++                    if (k > s && t[k] == 32)
+++                        e = k + 1;
+++                }
+++                if (e <= s) {
+++                    e = s + 1;
+++                    if (is_high_surrogate(t[s]) && e < seg && is_low_surrogate(t[e]))
+++                        e++;
+++                }
+++            }
+++        }
+++        tw_start[count] = s;
+++        tw_end[count] = e;
+++        if (e > s) {
+++            SIZE lsz;
+++            GetTextExtentPoint32W(dc, t + s, e - s, &lsz);
+++            tw_w[count] = lsz.cx;
+++        } else {
+++            tw_w[count] = 0;
+++        }
+++        count++;
+++        if (e >= n || count > TEXT_MAX + 1)
+++            break;
+++        s = t[e] == 10 ? e + 1 : e;
+++    }
+++
+++    if (f)
+++        SelectObject(dc, old);
+++    tw_n = count;
+++    return count;
+++}
++diff --git "a/\346\211\223\345\214\205.bat" "b/\346\211\223\345\214\205.bat"
++new file mode 100644
++index 0000000..7fdb526
++--- /dev/null
+++++ "b/\346\211\223\345\214\205.bat"
++@@ -0,0 +1,40 @@
+++@echo off
+++setlocal
+++cd /d "%~dp0"
+++call :toolchain
+++if errorlevel 1 exit /b 1
+++echo [build] compiling sniplite...
+++call build.bat
+++if errorlevel 1 (
+++  echo [error] build failed. see the messages above.
+++  pause
+++  exit /b 1
+++)
+++for /f "tokens=3" %%v in ('findstr /C:"#define SNIPLITE_VERSION" src\common.h') do set V=%%v
+++set V=%V:L"=%
+++set V=%V:"=%
+++if not exist build\dist mkdir build\dist
+++copy /y build\sniplite.exe "build\dist\sniplite_%V%_portable_x64.exe" >nul
+++if exist build\sniplite_win_setup_amd64.exe copy /y build\sniplite_win_setup_amd64.exe build\dist\ >nul
+++echo [pack] done. output folder: build\dist
+++dir /b build\dist
+++pause
+++exit /b 0
+++
+++:toolchain
+++where gcc >nul 2>nul
+++if not errorlevel 1 (
+++  where windres >nul 2>nul
+++  if not errorlevel 1 exit /b 0
+++)
+++for %%d in ("G:\obj2\w64devkit\w64devkit\bin" "C:\w64devkit\bin" "D:\w64devkit\bin" "%USERPROFILE%\w64devkit\bin") do (
+++  if exist "%%~d\gcc.exe" (
+++    set "PATH=%%~d;%PATH%"
+++    exit /b 0
+++  )
+++)
+++echo [error] gcc / windres not found.
+++echo Install w64devkit and add its bin folder to PATH,
+++echo or extract it to G:\obj2\w64devkit\w64devkit (this script finds it automatically).
+++pause
+++exit /b 1
++diff --git "a/\350\277\220\350\241\214.bat" "b/\350\277\220\350\241\214.bat"
++new file mode 100644
++index 0000000..64b1e7e
++--- /dev/null
+++++ "b/\350\277\220\350\241\214.bat"
++@@ -0,0 +1,51 @@
+++@echo off
+++rem Builds sniplite when the sources changed, then starts it.
+++rem Kept in plain ASCII: cmd shows mojibake for UTF-8 Chinese in .bat files.
+++setlocal
+++cd /d "%~dp0"
+++call :toolchain
+++if errorlevel 1 exit /b 1
+++
+++rem skip the rebuild when build\sniplite.exe is newer than everything it is made of
+++if not exist "build\sniplite.exe" goto :dobuild
+++powershell -NoProfile -Command "$n=(Get-ChildItem 'src','res' -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime; if((Get-Item 'build.bat').LastWriteTime -gt $n){$n=(Get-Item 'build.bat').LastWriteTime}; if((Get-Item 'build\sniplite.exe').LastWriteTime -ge $n){exit 0}else{exit 1}"
+++if errorlevel 1 goto :dobuild
+++echo [build] sources unchanged, using the existing build\sniplite.exe.
+++goto :run
+++
+++:dobuild
+++echo [build] compiling sniplite...
+++echo         gcc prints nothing while it works: a first build takes about half a minute.
+++call build.bat
+++if errorlevel 1 (
+++  echo [error] build failed. see the messages above.
+++  echo [error] if sniplite is already running, exit it from its tray icon and run this again.
+++  pause
+++  exit /b 1
+++)
+++
+++:run
+++echo [run] starting sniplite...
+++start "" "%~dp0build\sniplite.exe"
+++echo [run] started. Press Ctrl+8 to capture. This window closes in 3 seconds.
+++rem full path: w64devkit also ships a timeout.exe, which knows no /t
+++"%SystemRoot%\System32\timeout.exe" /t 3 >nul 2>nul
+++exit /b 0
+++
+++:toolchain
+++where gcc >nul 2>nul
+++if not errorlevel 1 (
+++  where windres >nul 2>nul
+++  if not errorlevel 1 exit /b 0
+++)
+++for %%d in ("G:\obj2\w64devkit\w64devkit\bin" "C:\w64devkit\bin" "D:\w64devkit\bin" "%USERPROFILE%\w64devkit\bin") do (
+++  if exist "%%~d\gcc.exe" (
+++    set "PATH=%%~d;%PATH%"
+++    exit /b 0
+++  )
+++)
+++echo [error] gcc / windres not found.
+++echo Install w64devkit and add its bin folder to PATH,
+++echo or extract it to G:\obj2\w64devkit\w64devkit (this script finds it automatically).
+++pause
+++exit /b 1
 diff --git a/src/ov_base.S b/src/ov_base.S
-index d3d8a4e..5c27a77 100644
+index c94560d..dbd32c5 100644
 --- a/src/ov_base.S
 +++ b/src/ov_base.S
 @@ -1197,8 +1197,7 @@ FUNC text_box
@@ -85,66 +1172,7 @@ index d3d8a4e..5c27a77 100644
          mov dword ptr [rsp + TB_FAIL], 0
          mov ecx, dword ptr [rsp + TB_PX]
          xor edx, edx
-@@ -1454,6 +1490,58 @@ FUNC anno_bounds
-         lea r9d, [rdx + 1]
-         mov ecx, dword ptr [rsi + AN_SIZE]
-         add ecx, 3
-+        cmp dword ptr [rsi + AN_NTEXT], 0       /* a caption: its box joins the disc's */
-+        jle .Lab_inflate
-+        cmp qword ptr [rsi + AN_TEXT], 0
-+        je .Lab_inflate
-+        sub eax, ecx
-+        sub edx, ecx
-+        add r8d, ecx
-+        add r9d, ecx
-+        STORE_RECT rbx, eax, edx, r8d, r9d
-+        mov eax, dword ptr [r11 + PT_X]         /* px = max(8, r + r / 4) */
-+        mov ecx, dword ptr [rsi + AN_SIZE]
-+        mov r10d, ecx
-+        shr r10d, 2
-+        add r10d, ecx
-+        cmp r10d, 8
-+        jge 6f
-+        mov r10d, 8
-+6:      mov ecx, dword ptr [rsi + AN_SIZE]      /* pos = (cx + r + r / 2 + 3, cy) */
-+        mov r8d, ecx
-+        shr r8d, 1
-+        add r8d, 3
-+        add ecx, r8d
-+        add eax, ecx
-+        mov edx, dword ptr [r11 + PT_Y]
-+        shl rdx, 32
-+        mov ecx, eax
-+        or rdx, rcx
-+        mov r9, rdx
-+        lea rcx, [rsp + AB_TMP]
-+        mov rdx, qword ptr [rsi + AN_TEXT]
-+        mov r8d, dword ptr [rsi + AN_NTEXT]
-+        mov dword ptr [rsp + 32], r10d
-+        mov qword ptr [rsp + 40], 0
-+        mov qword ptr [rsp + 48], 0
-+        call text_box
-+        mov eax, dword ptr [rbx + RC_L]
-+        mov ecx, dword ptr [rsp + AB_TMP + RC_L]
-+        cmp eax, ecx
-+        cmovg eax, ecx
-+        mov edx, dword ptr [rbx + RC_T]
-+        mov ecx, dword ptr [rsp + AB_TMP + RC_T]
-+        cmp edx, ecx
-+        cmovg edx, ecx
-+        mov r8d, dword ptr [rbx + RC_R]
-+        mov ecx, dword ptr [rsp + AB_TMP + RC_R]
-+        cmp r8d, ecx
-+        cmovl r8d, ecx
-+        mov r9d, dword ptr [rbx + RC_B]
-+        mov ecx, dword ptr [rsp + AB_TMP + RC_B]
-+        cmp r9d, ecx
-+        cmovl r9d, ecx
-+        mov ecx, 3
-         jmp .Lab_inflate
- .Lab_text:                              /* glyphs like j and f overhang the measured box */
-         lea rcx, [rsp + AB_TMP]
-@@ -1606,17 +1694,33 @@ FUNC anno_bounds
+@@ -1606,17 +1642,33 @@ FUNC anno_bounds
          ret
  ENDF
  
@@ -154,8 +1182,8 @@ index d3d8a4e..5c27a77 100644
 -#define TD_RC 48
 -#define TD_PX (TD_FRAME + 32 + 40)
 +/* void text_draw(HDC dc, const WCHAR *t, int n, POINT pos, int px, uint32_t color):
-+ * 自动折行（选区右边界内）后逐行绘制。文字加粗，白色描边，描边外再罩一圈很淡
-+ * 的黑影，这样在浅色、深色和花哨的背景上都能看清。 */
++ * 自动折行（选区右边界内）后逐行绘制。文字加粗，加一圈细的白色描边，
++ * 这样在浅色、深色和花哨的背景上都能看清。 */
 +#define TD_FRAME 152
 +#define TD_RC 40
 +#define TD_RAD2 56                      /* 本遍的半径（描边宽度，或 0） */
@@ -163,7 +1191,7 @@ index d3d8a4e..5c27a77 100644
 +#define TD_SY 64                        /* 纵向偏移 */
 +#define TD_SX 68                        /* 横向偏移 */
 +#define TD_YY 72                        /* 纵向偏移的平方 */
-+#define TD_PASS 76                      /* 0 黑影，1 白边，2 正文 */
++#define TD_PASS 76                      /* 0 白边，1 正文 */
 +#define TD_TP 80                        /* 本行文字 */
 +#define TD_CNT 88                       /* 本行字符数 */
 +#define TD_BX 92                        /* 本行左边界 */
@@ -183,7 +1211,7 @@ index d3d8a4e..5c27a77 100644
          ALLOC TD_FRAME
          ENDPROLOG
          test r8d, r8d
-@@ -1625,42 +1729,158 @@ FUNC text_draw
+@@ -1625,42 +1677,148 @@ FUNC text_draw
          mov rsi, rdx
          mov edi, r8d
          mov r12, r9
@@ -209,33 +1237,28 @@ index d3d8a4e..5c27a77 100644
          mov rcx, rbx
          mov edx, OB_TRANSPARENT
          API SetBkMode
-+        /* 描边 = px / 12 像素，落在 1..3 之间 */
++        /* 描边 = px / 16 像素，落在 1..2 之间 */
 +        mov eax, r13d
 +        cdq
-+        mov ecx, 12
++        mov ecx, 16
 +        idiv ecx
 +        test eax, eax
 +        jg .Ltd_rad_min
 +        mov eax, 1
 +.Ltd_rad_min:
-+        cmp eax, 3
++        cmp eax, 2
 +        jle .Ltd_rad_ok
-+        mov eax, 3
++        mov eax, 2
 +.Ltd_rad_ok:
 +        mov dword ptr [rsp + TD_RAD], eax
 +        mov dword ptr [rsp + TD_PASS], 0
 +.Ltd_pass:
 +        mov eax, dword ptr [rsp + TD_PASS]
-+        cmp eax, 3
++        cmp eax, 2
 +        jge .Ltd_done
-+        /* 半径：黑影比描边多 1 像素，白边等于描边，正文不偏移 */
++        /* 半径：白边等于描边宽度，正文不偏移 */
 +        mov ecx, dword ptr [rsp + TD_RAD]
 +        test eax, eax
-+        jne .Ltd_p_not0
-+        inc ecx
-+        jmp .Ltd_p_rad
-+.Ltd_p_not0:
-+        cmp eax, 1
 +        je .Ltd_p_rad
 +        xor ecx, ecx
 +.Ltd_p_rad:
@@ -243,19 +1266,14 @@ index d3d8a4e..5c27a77 100644
 +        mov eax, ecx
 +        imul eax, eax
 +        mov dword ptr [rsp + TD_MAXR2], eax
-+        /* 颜色：黑影、白边、正文色 */
++        /* 颜色：白边、正文色 */
 +        mov eax, dword ptr [rsp + TD_PASS]
 +        mov edx, 0xFFFFFF
 +        test eax, eax
-+        je .Ltd_p_black
-+        cmp eax, 1
 +        je .Ltd_p_setcolor
          mov edx, dword ptr [rsp + TD_COLOR]
 -        bswap edx                       /* cref */
 -        shr edx, 8
-+        jmp .Ltd_p_setcolor
-+.Ltd_p_black:
-+        xor edx, edx
 +.Ltd_p_setcolor:
 +        mov eax, edx
 +        bswap eax
@@ -356,114 +1374,8 @@ index d3d8a4e..5c27a77 100644
          pop rdi
          pop rsi
          pop rbx
-@@ -1685,6 +1905,7 @@ ENDF
- #define AR_NUM 80                       /* the number's digits end at AR_NUM + 24 */
- #define AR_N 104
- #define AR_OLD 112
-+#define AR_LH 120                       /* the number's caption: its line height */
- FUNC anno_render
-         PUSHREG rbx
-         PUSHREG rsi
-@@ -2002,6 +2223,97 @@ FUNC anno_render
-         mov rcx, rdi
-         mov rdx, qword ptr [rsp + AR_OLD]
-         API SelectObject
-+        /* its caption, right of the disc, with an arrow from the disc to it */
-+        cmp dword ptr [rbx + AN_NTEXT], 0
-+        jle .Lar_flush
-+        cmp qword ptr [rbx + AN_TEXT], 0
-+        je .Lar_flush
-+        mov ecx, dword ptr [rbx + AN_SIZE]      /* px = max(8, r + r / 4), the digits' size */
-+        mov eax, ecx
-+        shr eax, 2
-+        add eax, ecx
-+        cmp eax, 8
-+        jge 6f
-+        mov eax, 8
-+6:      mov dword ptr [rsp + AR_N], eax
-+        mov r11, qword ptr [rbx + AN_PT]
-+        mov ecx, dword ptr [rbx + AN_SIZE]      /* label.x = cx + r + r / 2 + 3 */
-+        mov eax, ecx
-+        shr eax, 1
-+        add eax, 3
-+        add eax, ecx
-+        add eax, dword ptr [r11 + PT_X]
-+        mov edx, dword ptr [r11 + PT_Y]
-+        shl rdx, 32
-+        mov ecx, eax
-+        or rdx, rcx
-+        mov qword ptr [rsp + AR_OLD], rdx       /* the label's start; its line's middle */
-+        lea rcx, [rsp + AR_RC]                  /* text_box(&rc, t, n, pos, px, NULL, &lh) */
-+        mov rdx, qword ptr [rbx + AN_TEXT]
-+        mov r8d, dword ptr [rbx + AN_NTEXT]
-+        mov r9, qword ptr [rsp + AR_OLD]
-+        mov eax, dword ptr [rsp + AR_N]
-+        mov dword ptr [rsp + 32], eax
-+        mov qword ptr [rsp + 40], 0
-+        lea rax, [rsp + AR_LH]
-+        mov qword ptr [rsp + 48], rax
-+        call text_box
-+        mov eax, dword ptr [rsp + AR_LH]        /* pos.y = the middle - lh / 2 */
-+        mov ecx, eax
-+        shr ecx, 31
-+        add eax, ecx
-+        sar eax, 1
-+        mov rdx, qword ptr [rsp + AR_OLD]
-+        mov rcx, rdx
-+        sar rcx, 32
-+        sub ecx, eax
-+        shl rcx, 32
-+        mov edx, edx
-+        or rdx, rcx
-+        mov qword ptr [rsp + AR_OLD], rdx
-+        mov r11, qword ptr [rbx + AN_PT]        /* the arrow: the disc's edge to the text */
-+        mov edx, dword ptr [r11 + PT_Y]
-+        mov ecx, dword ptr [rbx + AN_SIZE]
-+        lea r8d, [rcx + 1]
-+        add r8d, dword ptr [r11 + PT_X]         /* x0 */
-+        mov r9d, dword ptr [rsp + AR_OLD]       /* x1 = the text's left - 3 */
-+        sub r9d, 3
-+        cmp r9d, r8d
-+        jle 7f
-+        xorps xmm1, xmm1
-+        cvtsi2ss xmm1, r8d
-+        xorps xmm2, xmm2
-+        cvtsi2ss xmm2, edx
-+        xorps xmm3, xmm3
-+        cvtsi2ss xmm3, r9d
-+        movss xmm4, dword ptr [rip + .Lf_half]
-+        addss xmm1, xmm4
-+        addss xmm2, xmm4
-+        addss xmm3, xmm4
-+        movaps xmm0, xmm2
-+        addss xmm0, xmm4
-+        movss dword ptr [rsp + 32], xmm0
-+        mov eax, dword ptr [rbx + AN_SIZE]      /* w = max(2, r / 4) */
-+        shr eax, 2
-+        cmp eax, 2
-+        jge 8f
-+        mov eax, 2
-+8:      xorps xmm0, xmm0
-+        cvtsi2ss xmm0, eax
-+        movss dword ptr [rsp + 40], xmm0
-+        mov eax, dword ptr [rbx + AN_COLOR]
-+        mov dword ptr [rsp + 48], eax
-+        mov rcx, rsi
-+        call d_arrow
-+7:      mov rcx, rdi
-+        mov rdx, qword ptr [rbx + AN_TEXT]
-+        mov r8d, dword ptr [rbx + AN_NTEXT]
-+        mov r9, qword ptr [rsp + AR_OLD]
-+        mov eax, dword ptr [rsp + AR_N]
-+        mov dword ptr [rsp + 32], eax
-+        mov eax, dword ptr [rbx + AN_COLOR]
-+        mov dword ptr [rsp + 40], eax
-+        call text_draw
- .Lar_flush:
-         add rsp, AR_FRAME
-         pop r13
 diff --git a/src/ov_edit.S b/src/ov_edit.S
-index ff5b078..0f822ef 100644
+index ff5b078..44b6940 100644
 --- a/src/ov_edit.S
 +++ b/src/ov_edit.S
 @@ -1706,6 +1706,53 @@ FUNC text_begin
@@ -502,7 +1414,7 @@ index ff5b078..0f822ef 100644
 +        shr ecx, 31
 +        add eax, ecx
 +        sar eax, 1                      /* lh / 2 */
-+        mov rdx, qword ptr OV(OV_TE_POS)
++        mov rdx, rbx                    /* p: text_begin already centered once; center with the new font */
 +        mov rcx, rdx
 +        sar rcx, 32
 +        sub ecx, eax
@@ -520,28 +1432,119 @@ index ff5b078..0f822ef 100644
  /* void text_edit(int i): type into an existing text annotation again; it is hidden
   * while the editor shows it */
  FUNC text_edit
-@@ -1843,6 +1890,8 @@ FUNC text_end
-         cmp dword ptr [rdi + AN_COLOR], ecx
-         jne .Ltn_store
-         mov rcx, qword ptr [rdi + AN_TEXT]
-+        test rcx, rcx
-+        jz .Ltn_store
-         mov rdx, qword ptr OV(OV_TE_BUF)
-         xor r8d, r8d                    /* len > 0: not blank */
- .Ltn_cmp:
-@@ -1879,8 +1928,10 @@ FUNC text_end
-         mov eax, dword ptr OV(OV_TE_LEN)
-         mov dword ptr [rdi + AN_NTEXT], eax
-         mov eax, dword ptr OV(OV_TE_PX)
-+        cmp dword ptr [rdi + AN_TOOL], T_NUMBER
-+        je 1f                           /* a number keeps its radius: the text only */
-         mov dword ptr [rdi + AN_SIZE], eax
--        mov eax, dword ptr OV(OV_TE_COLOR)
-+1:      mov eax, dword ptr OV(OV_TE_COLOR)
-         mov dword ptr [rdi + AN_COLOR], eax
+@@ -1779,7 +1826,7 @@ FUNC text_end
+         PUSHREG rsi
+         PUSHREG rdi
+         PUSHREG r12
+-        ALLOC 88
++        ALLOC 152                       /* 32: an Anno copy, 88: a second one, 136: a number's disc */
+         ENDPROLOG
+         cmp byte ptr OV(OV_TE_ON), 0
+         je .Ltn_ret
+@@ -1830,6 +1877,8 @@ FUNC text_end
+         call pick_delete
          jmp .Ltn_unpick
- .Ltn_nocopy:
-@@ -2223,6 +2274,7 @@ ENDF
+ .Ltn_changed:
++        cmp dword ptr [rdi + AN_TOOL], T_NUMBER
++        je .Ltn_num                     /* a number's caption: its own text, and an arrow */
+         mov cl, byte ptr OV(OV_TE_CUSTOM)
+         cmp byte ptr [rdi + AN_CUSTOM], cl
+         jne .Ltn_store
+@@ -1891,6 +1940,84 @@ FUNC text_end
+         jne .Ltn_done
+         call pick_clear
+         jmp .Ltn_done
++.Ltn_num:                               /* a number's caption: its own text annotation, and an
++                                         * arrow from the disc's edge to the text */
++        test r12d, r12d
++        jz .Ltn_done
++        mov r10, qword ptr [rdi + AN_PT]        /* the disc: center, radius and color */
++        mov eax, dword ptr [r10 + PT_X]
++        mov dword ptr [rsp + 136], eax
++        mov eax, dword ptr [r10 + PT_Y]
++        mov dword ptr [rsp + 140], eax
++        mov eax, dword ptr [rdi + AN_SIZE]
++        mov dword ptr [rsp + 144], eax
++        mov eax, dword ptr [rdi + AN_COLOR]
++        mov dword ptr [rsp + 148], eax
++        lea rdi, [rsp + 32]             /* the caption */
++        ZERO48 rdi
++        mov dword ptr [rdi + AN_TOOL], T_TEXT
++        mov al, byte ptr OV(OV_TE_CUSTOM)
++        mov byte ptr [rdi + AN_CUSTOM], al
++        mov eax, dword ptr [rsp + 148]
++        mov dword ptr [rdi + AN_COLOR], eax
++        mov eax, dword ptr OV(OV_TE_PX)
++        mov dword ptr [rdi + AN_SIZE], eax
++        mov rcx, qword ptr OV(OV_TE_BUF)
++        mov edx, dword ptr OV(OV_TE_LEN)
++        call wcs_dup
++        mov qword ptr [rdi + AN_TEXT], rax
++        mov ecx, dword ptr OV(OV_TE_LEN)
++        mov dword ptr [rdi + AN_NTEXT], ecx
++        test rax, rax
++        jz .Ltn_newfail
++        mov rcx, rdi
++        mov rdx, qword ptr OV(OV_TE_POS)
++        call anno_push
++        test al, al
++        jz .Ltn_newfail
++        mov rcx, rdi
++        xor edx, edx
++        call commit_anno
++        lea rdi, [rsp + 88]             /* the arrow */
++        ZERO48 rdi
++        mov dword ptr [rdi + AN_TOOL], T_ARROW
++        mov eax, dword ptr [rsp + 148]
++        mov dword ptr [rdi + AN_COLOR], eax
++        mov eax, dword ptr [rsp + 144]  /* w = max(2, r / 4) */
++        shr eax, 2
++        cmp eax, 2
++        jge 1f
++        mov eax, 2
++1:      mov dword ptr [rdi + AN_SIZE], eax
++        mov rcx, rdi
++        mov edx, dword ptr [rsp + 136]  /* from (cx + r + 1, cy) */
++        add edx, dword ptr [rsp + 144]
++        inc edx
++        mov eax, dword ptr [rsp + 140]
++        shl rax, 32
++        mov r8d, edx
++        or rax, r8
++        mov rdx, rax
++        call anno_push
++        test al, al
++        jz 2f
++        mov rcx, rdi                    /* to (the text's left - 3, cy) */
++        mov eax, dword ptr OV(OV_TE_POS)
++        sub eax, 3
++        mov edx, dword ptr [rsp + 140]
++        shl rdx, 32
++        mov r8d, eax
++        or rdx, r8
++        call anno_push
++        test al, al
++        jz 2f
++        mov rcx, rdi
++        xor edx, edx
++        call commit_anno
++        jmp .Ltn_done
++2:      mov rcx, rdi
++        call anno_free
++        jmp .Ltn_done
+ .Ltn_new:
+         test r12d, r12d
+         jz .Ltn_done
+@@ -1928,7 +2055,7 @@ FUNC text_end
+         mov dword ptr OV(OV_TE_LEN), 0
+         inc dword ptr OV(OV_ACT_VER)
+ .Ltn_ret:
+-        add rsp, 88
++        add rsp, 152
+         pop r12
+         pop rdi
+         pop rsi
+@@ -2223,6 +2350,7 @@ ENDF
  #define IA_FIT 84
  #define IA_SZ 88                        /* SIZE */
  #define IA_OLD 96
@@ -549,7 +1552,7 @@ index ff5b078..0f822ef 100644
  FUNC text_index_at
          PUSHREG rbx
          PUSHREG rsi
-@@ -2230,7 +2282,7 @@ FUNC text_index_at
+@@ -2230,7 +2358,7 @@ FUNC text_index_at
          PUSHREG r12
          PUSHREG r13
          PUSHREG r14
@@ -558,7 +1561,7 @@ index ff5b078..0f822ef 100644
          ENDPROLOG
          mov rbx, rcx
          lea rcx, [rsp + IA_BOX]
-@@ -2249,27 +2301,36 @@ FUNC text_index_at
+@@ -2249,27 +2377,36 @@ FUNC text_index_at
          adc ecx, 0
          cdq
          idiv ecx                        /* the line, from 0 */
@@ -610,7 +1613,7 @@ index ff5b078..0f822ef 100644
          call get_font
          mov rcx, qword ptr OV(OV_MDC)
          mov rdx, rax
-@@ -2330,7 +2391,7 @@ FUNC text_index_at
+@@ -2330,7 +2467,7 @@ FUNC text_index_at
          mov rdx, qword ptr [rsp + IA_OLD]
          API SelectObject
          mov eax, ebx
@@ -619,7 +1622,7 @@ index ff5b078..0f822ef 100644
          pop r14
          pop r13
          pop r12
-@@ -2489,45 +2550,41 @@ FUNC text_key
+@@ -2489,45 +2626,41 @@ FUNC text_key
  .Lk_home:
          test esi, esi
          jnz .Lk_first
@@ -687,7 +1690,7 @@ index ff5b078..0f822ef 100644
  .Lk_vert:
          lea rcx, [rsp + 56]
          TEXTBOX_TE 72, 80
-@@ -2572,7 +2629,8 @@ ENDF
+@@ -2572,7 +2705,8 @@ ENDF
  #define SP_OLD 120
  #define SP_A 128                        /* the line's part: [SP_A, SP_B) */
  #define SP_B 132
@@ -697,7 +1700,7 @@ index ff5b078..0f822ef 100644
  FUNC text_sel_paint
          PUSHREG rbx
          PUSHREG rsi
-@@ -2605,35 +2663,44 @@ FUNC text_sel_paint
+@@ -2605,35 +2739,44 @@ FUNC text_sel_paint
          shr eax, 8
          mov dword ptr [rsp + SP_HT], eax
          mov ecx, dword ptr OV(OV_TE_PX)
@@ -759,7 +1762,7 @@ index ff5b078..0f822ef 100644
          mov ecx, r13d
          cmp ecx, edi
          cmova ecx, edi
-@@ -2645,9 +2712,10 @@ FUNC text_sel_paint
+@@ -2645,9 +2788,10 @@ FUNC text_sel_paint
  4:      mov dword ptr [rsp + SP_A], eax
          mov dword ptr [rsp + SP_B], ecx
          mov rcx, qword ptr OV(OV_MDC)
@@ -772,7 +1775,7 @@ index ff5b078..0f822ef 100644
          lea r9, [rsp + SP_SZ]
          mov qword ptr [r9], 0
          API GetTextExtentPoint32W
-@@ -2655,9 +2723,10 @@ FUNC text_sel_paint
+@@ -2655,9 +2799,10 @@ FUNC text_sel_paint
          add eax, dword ptr OV(OV_TE_POS + PT_X)
          mov dword ptr [rsp + SP_RC + RC_L], eax
          mov rcx, qword ptr OV(OV_MDC)
@@ -785,7 +1788,7 @@ index ff5b078..0f822ef 100644
          lea r9, [rsp + SP_SZ]
          mov qword ptr [r9], 0
          API GetTextExtentPoint32W
-@@ -2689,9 +2758,7 @@ FUNC text_sel_paint
+@@ -2689,9 +2834,7 @@ FUNC text_sel_paint
          mov rcx, rbp
          call text_draw
  .Lsp_next:
@@ -797,7 +1800,7 @@ index ff5b078..0f822ef 100644
          jmp .Lsp_line
  .Lsp_done:
 diff --git a/src/ov_input.S b/src/ov_input.S
-index 31a6f81..54bc8f6 100644
+index 31a6f81..40e96e6 100644
 --- a/src/ov_input.S
 +++ b/src/ov_input.S
 @@ -524,7 +524,11 @@ FUNC on_lbutton_down
@@ -821,7 +1824,7 @@ index 31a6f81..54bc8f6 100644
          call next_number
          mov dword ptr [rsp + LD_A + AN_NUM], eax
          lea rcx, [rsp + LD_A]
-@@ -646,6 +651,23 @@ FUNC on_lbutton_down
+@@ -646,6 +651,24 @@ FUNC on_lbutton_down
          jz 1f
          xor edx, edx
          call commit_anno
@@ -829,7 +1832,8 @@ index 31a6f81..54bc8f6 100644
 +        mov eax, dword ptr [rsp]        /* r */
 +        mov edx, eax
 +        shr edx, 1
-+        add edx, 3                      /* the gap to the disc */
++        add edx, eax
++        add edx, 18                     /* the gap to the disc: room for the arrow */
 +        add eax, edx
 +        mov ecx, ebx
 +        add ecx, eax                    /* label.x = disc.x + r + gap */
@@ -976,6 +1980,141 @@ index 0000000..44f676a
 +    tw_n = count;
 +    return count;
 +}
+diff --git "a/\345\220\214\346\255\245\345\256\230\346\226\271.bat" "b/\345\220\214\346\255\245\345\256\230\346\226\271.bat"
+new file mode 100644
+index 0000000..f686666
+--- /dev/null
++++ "b/\345\220\214\346\255\245\345\256\230\346\226\271.bat"
+@@ -0,0 +1,129 @@
++@echo off
++rem One click: bring the newest official sniplite release into this tree and
++rem merge it with the local changes (text wrapping, number captions, the run
++rem and pack scripts). A backup branch is made first, and the local changes
++rem are exported to patches\my-changes.patch so they exist as a readable file.
++setlocal enabledelayedexpansion
++cd /d "%~dp0"
++
++call :toolchain
++if errorlevel 1 exit /b 1
++
++if exist ".git\MERGE_HEAD" goto :unfinished
++if exist ".git\rebase-merge" goto :unfinished
++if exist ".git\rebase-apply" goto :unfinished
++
++git remote get-url upstream >nul 2>nul
++if errorlevel 1 git remote add upstream https://github.com/MrTangLuyao/sniplite.git
++
++echo [1/6] asking GitHub for the official tags...
++git fetch upstream --tags --prune
++if errorlevel 1 (
++  echo [error] GitHub is not reachable. Try again later.
++  pause
++  exit /b 1
++)
++
++set "NEW="
++for /f "delims=" %%t in ('git tag --list "v*" --sort=-v:refname') do if not defined NEW set "NEW=%%t"
++if not defined NEW (
++  echo [error] no official version tag was found.
++  pause
++  exit /b 1
++)
++
++rem the newest official tag this tree already contains
++set "CUR="
++for /f "delims=" %%t in ('git tag --list "v*" --sort=-v:refname') do (
++  if not defined CUR (
++    git merge-base --is-ancestor %%t HEAD
++    if not errorlevel 1 set "CUR=%%t"
++  )
++)
++if not defined CUR set "CUR=(none)"
++echo        this tree is at %CUR%, the official release is %NEW%
++if "%CUR%"=="%NEW%" goto :uptodate
++
++rem Already merged in an earlier run?
++git merge-base --is-ancestor %NEW% HEAD
++if not errorlevel 1 goto :uptodate
++
++set "DIRTY="
++for /f "delims=" %%f in ('git status --porcelain') do if not defined DIRTY set "DIRTY=1"
++if defined DIRTY (
++  echo [2/6] saving the uncommitted work as a commit first...
++  git add -A
++  git commit -m "WIP before the official update" >nul
++) else (
++  echo [2/6] the tree is clean.
++)
++
++echo [3/6] keeping the current state as branch backup-last-good...
++git branch -f backup-last-good HEAD
++
++echo [4/6] merging official %NEW%...
++git merge %NEW% --no-edit
++if errorlevel 1 goto :conflict
++
++echo [5/6] exporting the local changes to patches\my-changes.patch...
++if not exist patches mkdir patches
++git diff %NEW% HEAD > "patches\my-changes.patch"
++
++echo [6/6] building...
++call build.bat
++if errorlevel 1 (
++  echo [error] the merge is in, but the build failed. See the messages above.
++  pause
++  exit /b 1
++)
++
++echo.
++echo [done] this tree is now official %NEW% with the local changes on top.
++echo        Test it with 运行.bat.
++echo        To go back to the state before this run: git reset --hard backup-last-good
++pause
++exit /b 0
++
++:conflict
++echo.
++echo [error] the merge stopped: these files need a hand.
++git diff --name-only --diff-filter=U
++echo.
++echo  Fix them, or hand that list to the AI and let it resolve them, then run:
++echo      git add -A
++echo      git commit
++echo  To cancel the merge and stay as you were:
++echo      git merge --abort
++pause
++exit /b 2
++
++:uptodate
++echo [done] nothing to bring in: the tree already has the official %NEW%.
++pause
++exit /b 0
++
++:unfinished
++echo [error] an unfinished merge or rebase is in the tree. Finish it first:
++echo      git add -A ^&^& git commit
++echo  or cancel it:
++echo      git merge --abort
++pause
++exit /b 1
++
++:toolchain
++where gcc >nul 2>nul
++if not errorlevel 1 (
++  where windres >nul 2>nul
++  if not errorlevel 1 exit /b 0
++)
++for %%d in ("G:\obj2\w64devkit\w64devkit\bin" "C:\w64devkit\bin" "D:\w64devkit\bin" "%USERPROFILE%\w64devkit\bin") do (
++  if exist "%%~d\gcc.exe" (
++    set "PATH=%%~d;%PATH%"
++    exit /b 0
++  )
++)
++echo [error] gcc / windres not found.
++echo Install w64devkit and add its bin folder to PATH,
++echo or extract it to G:\obj2\w64devkit\w64devkit (this script finds it automatically).
++pause
++exit /b 1
 diff --git "a/\346\211\223\345\214\205.bat" "b/\346\211\223\345\214\205.bat"
 new file mode 100644
 index 0000000..7fdb526

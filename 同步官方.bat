@@ -70,9 +70,14 @@ if not exist patches mkdir patches
 git diff %NEW% HEAD > "patches\my-changes.patch"
 
 echo [6/6] building...
+rem a running sniplite keeps build\sniplite.exe open: close it first
+taskkill /IM sniplite.exe /F >nul 2>nul
 call build.bat
 if errorlevel 1 (
   echo [error] the merge is in, but the build failed. See the messages above.
+  echo [hint] if it says "Permission denied" on build\sniplite.exe, a sniplite
+  echo        started as administrator is still open: exit it from its tray
+  echo        icon, then run this script again.
   pause
   exit /b 1
 )
