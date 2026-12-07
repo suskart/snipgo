@@ -8,7 +8,7 @@
 
 [![English](https://img.shields.io/badge/English-eaeef2?style=flat-square)](../README.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-eaeef2?style=flat-square)](README.zh-CN.md) [![繁體中文](https://img.shields.io/badge/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-eaeef2?style=flat-square)](README.zh-TW.md) [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-1677e5?style=flat-square)](README.ja.md) [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-eaeef2?style=flat-square)](README.ko.md) [![Français](https://img.shields.io/badge/Fran%C3%A7ais-eaeef2?style=flat-square)](README.fr.md) [![Deutsch](https://img.shields.io/badge/Deutsch-eaeef2?style=flat-square)](README.de.md) [![Español](https://img.shields.io/badge/Espa%C3%B1ol-eaeef2?style=flat-square)](README.es.md)
 
-[![バージョン](https://img.shields.io/github/v/tag/MrTangLuyao/sniplite?sort=date&label=%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3&style=flat-square&color=1677e5)](https://github.com/MrTangLuyao/sniplite/releases) [![対応 OS](https://img.shields.io/badge/%E5%AF%BE%E5%BF%9C%20OS-Windows%2010%20%2F%2011-3b82f6?style=flat-square)](#ダウンロード) [![ライセンス](https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT-3b82f6?style=flat-square)](../LICENSE)
+[![バージョン](https://img.shields.io/github/v/tag/suskart/snipgo?sort=date&label=%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3&style=flat-square&color=1677e5)](https://github.com/suskart/snipgo/releases) [![対応 OS](https://img.shields.io/badge/%E5%AF%BE%E5%BF%9C%20OS-Windows%2010%20%2F%2011-3b82f6?style=flat-square)](#ダウンロード) [![ライセンス](https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT-3b82f6?style=flat-square)](../LICENSE)
 
 <a href="https://trendshift.io/repositories/360581" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/360581/weekly?language=Assembly" alt="Trendshift — Assembly 週間ランキング" width="250" height="55"></a>
 <a href="https://trendshift.io/repositories/360581" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/360581/daily?language=Assembly" alt="Trendshift — Assembly 日間ランキング" width="250" height="55"></a>
@@ -39,7 +39,7 @@
 
 ## ダウンロード
 
-[Releases](https://github.com/MrTangLuyao/sniplite/releases/latest) から最新版のインストーラーを入手してください。
+[Releases](https://github.com/suskart/snipgo/releases/latest) から最新版のインストーラーを入手してください。
 
 通常のポータブル版は `snipgo_<バージョン>_portable_x64.exe` です。オフライン文字認識を使う場合は、書き込み可能なフォルダーで `snipgo_<バージョン>_portable_with_OCR_x64.exe` を実行してください。初回の文字認識時に同じ場所に `ocr/` フォルダーが作成されます。この EXE を 7-Zip で展開し、中の `snipgo.exe` を実行することもできます。
 
@@ -157,7 +157,7 @@ Ctrl+S の保存ダイアログには、前回保存したフォルダーが表�
 
 **更新するには？**
 
-1 日に 1 回、新しいバージョンがあるか GitHub に確認します。あれば画面右下に通知が出て、クリックすると更新ページが開きます。更新には GitHub の公式リリースのインストーラーを使用します。Releases からもダウンロードできます。確認するのはバージョン番号だけで、データは一切送信しません。設定でオフにもできます。ポータブル版は更新を確認しないので、新しいバージョンは [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest) から入手してください。
+1 日に 1 回、新しいバージョンがあるか GitHub に確認します。あれば画面右下に通知が出て、クリックすると更新ページが開きます。更新には GitHub の公式リリースのインストーラーを使用します。Releases からもダウンロードできます。確認するのはバージョン番号だけで、データは一切送信しません。設定でオフにもできます。ポータブル版は更新を確認しないので、新しいバージョンは [Releases](https://github.com/suskart/snipgo/releases/latest) から入手してください。
 
 **アンインストールするには？**
 
@@ -181,7 +181,7 @@ Ctrl+S の保存ダイアログには、前回保存したフォルダーが表�
 
 ## サードパーティのオープンソース
 
-snipgo 本体は Windows 標準のシステムライブラリだけを使います。オプションの文字認識モジュールはほかの方々の成果物で、変更を加えず、ライセンスとともに配布しています（ライセンスまたはそのリンクは、モジュールの `ocr` フォルダーと[モジュールのリリースページ](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)にあります）。
+snipgo 本体は Windows 標準のシステムライブラリだけを使います。オプションの文字認識モジュールはほかの方々の成果物で、変更を加えず、ライセンスとともに配布しています（ライセンスまたはそのリンクは、モジュールの `ocr` フォルダーと[モジュールのリリースページ](https://github.com/suskart/snipgo/releases/tag/ocr-2)にあります）。
 
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.26.0、Copyright (c) Microsoft Corporation、MIT ライセンス
 - ONNX Runtime が必要とする [Microsoft Visual C++](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) ランタイム 14.51.36247（`msvcp140.dll`、`msvcp140_1.dll`、`vcruntime140.dll`、`vcruntime140_1.dll`）、Copyright (c) Microsoft Corporation、オープンソースではなく、Microsoft の[ライセンス条項](https://visualstudio.microsoft.com/license-terms/)に従って再頒布しています
