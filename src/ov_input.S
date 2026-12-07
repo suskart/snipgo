@@ -655,7 +655,8 @@ FUNC on_lbutton_down
         mov eax, dword ptr [rsp]        /* r */
         mov edx, eax
         shr edx, 1
-        add edx, 3                      /* the gap to the disc */
+        add edx, eax
+        add edx, 18                     /* the gap to the disc: room for the arrow */
         add eax, edx
         mov ecx, ebx
         add ecx, eax                    /* label.x = disc.x + r + gap */

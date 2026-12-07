@@ -1738,7 +1738,7 @@ FUNC text_begin_label
         shr ecx, 31
         add eax, ecx
         sar eax, 1                      /* lh / 2 */
-        mov rdx, qword ptr OV(OV_TE_POS)
+        mov rdx, rbx                    /* p: text_begin already centered once; center with the new font */
         mov rcx, rdx
         sar rcx, 32
         sub ecx, eax
@@ -1826,7 +1826,7 @@ FUNC text_end
         PUSHREG rsi
         PUSHREG rdi
         PUSHREG r12
-        ALLOC 88
+        ALLOC 152                       /* 32: an Anno copy, 88: a second one, 136: a number's disc */
         ENDPROLOG
         cmp byte ptr OV(OV_TE_ON), 0
         je .Ltn_ret
@@ -1877,6 +1877,8 @@ FUNC text_end
         call pick_delete
         jmp .Ltn_unpick
 .Ltn_changed:
+        cmp dword ptr [rdi + AN_TOOL], T_NUMBER
+        je .Ltn_num                     /* a number's caption: its own text, and an arrow */
         mov cl, byte ptr OV(OV_TE_CUSTOM)
         cmp byte ptr [rdi + AN_CUSTOM], cl
         jne .Ltn_store
@@ -1890,8 +1892,6 @@ FUNC text_end
         cmp dword ptr [rdi + AN_COLOR], ecx
         jne .Ltn_store
         mov rcx, qword ptr [rdi + AN_TEXT]
-        test rcx, rcx
-        jz .Ltn_store
         mov rdx, qword ptr OV(OV_TE_BUF)
         xor r8d, r8d                    /* len > 0: not blank */
 .Ltn_cmp:
@@ -1928,10 +1928,8 @@ FUNC text_end
         mov eax, dword ptr OV(OV_TE_LEN)
         mov dword ptr [rdi + AN_NTEXT], eax
         mov eax, dword ptr OV(OV_TE_PX)
-        cmp dword ptr [rdi + AN_TOOL], T_NUMBER
-        je 1f                           /* a number keeps its radius: the text only */
         mov dword ptr [rdi + AN_SIZE], eax
-1:      mov eax, dword ptr OV(OV_TE_COLOR)
+        mov eax, dword ptr OV(OV_TE_COLOR)
         mov dword ptr [rdi + AN_COLOR], eax
         jmp .Ltn_unpick
 .Ltn_nocopy:
@@ -1941,6 +1939,84 @@ FUNC text_end
         cmp dword ptr OV(OV_PICK), ebx
         jne .Ltn_done
         call pick_clear
+        jmp .Ltn_done
+.Ltn_num:                               /* a number's caption: its own text annotation, and an
+                                         * arrow from the disc's edge to the text */
+        test r12d, r12d
+        jz .Ltn_done
+        mov r10, qword ptr [rdi + AN_PT]        /* the disc: center, radius and color */
+        mov eax, dword ptr [r10 + PT_X]
+        mov dword ptr [rsp + 136], eax
+        mov eax, dword ptr [r10 + PT_Y]
+        mov dword ptr [rsp + 140], eax
+        mov eax, dword ptr [rdi + AN_SIZE]
+        mov dword ptr [rsp + 144], eax
+        mov eax, dword ptr [rdi + AN_COLOR]
+        mov dword ptr [rsp + 148], eax
+        lea rdi, [rsp + 32]             /* the caption */
+        ZERO48 rdi
+        mov dword ptr [rdi + AN_TOOL], T_TEXT
+        mov al, byte ptr OV(OV_TE_CUSTOM)
+        mov byte ptr [rdi + AN_CUSTOM], al
+        mov eax, dword ptr [rsp + 148]
+        mov dword ptr [rdi + AN_COLOR], eax
+        mov eax, dword ptr OV(OV_TE_PX)
+        mov dword ptr [rdi + AN_SIZE], eax
+        mov rcx, qword ptr OV(OV_TE_BUF)
+        mov edx, dword ptr OV(OV_TE_LEN)
+        call wcs_dup
+        mov qword ptr [rdi + AN_TEXT], rax
+        mov ecx, dword ptr OV(OV_TE_LEN)
+        mov dword ptr [rdi + AN_NTEXT], ecx
+        test rax, rax
+        jz .Ltn_newfail
+        mov rcx, rdi
+        mov rdx, qword ptr OV(OV_TE_POS)
+        call anno_push
+        test al, al
+        jz .Ltn_newfail
+        mov rcx, rdi
+        xor edx, edx
+        call commit_anno
+        lea rdi, [rsp + 88]             /* the arrow */
+        ZERO48 rdi
+        mov dword ptr [rdi + AN_TOOL], T_ARROW
+        mov eax, dword ptr [rsp + 148]
+        mov dword ptr [rdi + AN_COLOR], eax
+        mov eax, dword ptr [rsp + 144]  /* w = max(2, r / 4) */
+        shr eax, 2
+        cmp eax, 2
+        jge 1f
+        mov eax, 2
+1:      mov dword ptr [rdi + AN_SIZE], eax
+        mov rcx, rdi
+        mov edx, dword ptr [rsp + 136]  /* from (cx + r + 1, cy) */
+        add edx, dword ptr [rsp + 144]
+        inc edx
+        mov eax, dword ptr [rsp + 140]
+        shl rax, 32
+        mov r8d, edx
+        or rax, r8
+        mov rdx, rax
+        call anno_push
+        test al, al
+        jz 2f
+        mov rcx, rdi                    /* to (the text's left - 3, cy) */
+        mov eax, dword ptr OV(OV_TE_POS)
+        sub eax, 3
+        mov edx, dword ptr [rsp + 140]
+        shl rdx, 32
+        mov r8d, eax
+        or rdx, r8
+        call anno_push
+        test al, al
+        jz 2f
+        mov rcx, rdi
+        xor edx, edx
+        call commit_anno
+        jmp .Ltn_done
+2:      mov rcx, rdi
+        call anno_free
         jmp .Ltn_done
 .Ltn_new:
         test r12d, r12d
@@ -1979,7 +2055,7 @@ FUNC text_end
         mov dword ptr OV(OV_TE_LEN), 0
         inc dword ptr OV(OV_ACT_VER)
 .Ltn_ret:
-        add rsp, 88
+        add rsp, 152
         pop r12
         pop rdi
         pop rsi
