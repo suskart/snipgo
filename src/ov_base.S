@@ -1208,8 +1208,7 @@ FUNC text_box
         mov rsi, rdx                    /* t */
         mov edi, r8d                    /* n */
         mov r13, r9                     /* pos */
-        test edi, edi
-        js .Ltb_measure
+        jmp .Ltb_measure                /* 自动折行后不再用旧的按 \n 分行的缓存 */
         mov ebp, dword ptr [rsp + TB_PX]
         lea rbx, [rip + .Ltc]
         lea r15, [rbx + TC_COUNT * TC_BYTES]
@@ -1236,6 +1235,43 @@ FUNC text_box
         cmp rbx, r15
         jb .Ltb_look
 .Ltb_measure:
+        mov rcx, rsi                    /* t */
+        mov edx, edi                    /* n */
+        mov r8d, dword ptr [rsp + TB_PX] /* px */
+        mov r9d, r13d                   /* pos.x：折行左边界 */
+        call text_wrap                  /* 自动折行：选区右边界内换行 */
+        mov r15d, eax                   /* lines */
+        test r15d, r15d
+        jg 1f
+        mov r15d, 1                     /* 排版失败：空盒 */
+        xor ebp, ebp
+        mov dword ptr [rsp + TB_LAST], ebp
+        mov ecx, dword ptr [rip + tw_lh]
+        test ecx, ecx
+        jg 5f
+        mov ecx, 1
+5:      mov dword ptr [rsp + TB_TMH], ecx
+        jmp .Ltb_result
+1:      mov ecx, dword ptr [rip + tw_lh]
+        test ecx, ecx
+        jg 2f
+        mov ecx, 1
+2:      mov dword ptr [rsp + TB_TMH], ecx
+        mov r11, qword ptr [rip + tw_w]
+        xor ebp, ebp                    /* 最宽的一行 */
+        xor eax, eax
+3:      cmp eax, r15d
+        jge 4f
+        mov edx, dword ptr [r11 + rax*4]
+        cmp ebp, edx
+        cmovl ebp, edx
+        inc eax
+        jmp 3b
+4:      lea eax, [r15 - 1]
+        mov edx, dword ptr [r11 + rax*4]
+        mov dword ptr [rsp + TB_LAST], edx /* 最后一行的宽度 */
+        jmp .Ltb_result
+.Ltb_measure_old:
         mov dword ptr [rsp + TB_FAIL], 0
         mov ecx, dword ptr [rsp + TB_PX]
         xor edx, edx
@@ -1465,6 +1501,58 @@ FUNC anno_bounds
         lea r9d, [rdx + 1]
         mov ecx, dword ptr [rsi + AN_SIZE]
         add ecx, 3
+        cmp dword ptr [rsi + AN_NTEXT], 0       /* a caption: its box joins the disc's */
+        jle .Lab_inflate
+        cmp qword ptr [rsi + AN_TEXT], 0
+        je .Lab_inflate
+        sub eax, ecx
+        sub edx, ecx
+        add r8d, ecx
+        add r9d, ecx
+        STORE_RECT rbx, eax, edx, r8d, r9d
+        mov eax, dword ptr [r11 + PT_X]         /* px = max(8, r + r / 4) */
+        mov ecx, dword ptr [rsi + AN_SIZE]
+        mov r10d, ecx
+        shr r10d, 2
+        add r10d, ecx
+        cmp r10d, 8
+        jge 6f
+        mov r10d, 8
+6:      mov ecx, dword ptr [rsi + AN_SIZE]      /* pos = (cx + r + r / 2 + 3, cy) */
+        mov r8d, ecx
+        shr r8d, 1
+        add r8d, 3
+        add ecx, r8d
+        add eax, ecx
+        mov edx, dword ptr [r11 + PT_Y]
+        shl rdx, 32
+        mov ecx, eax
+        or rdx, rcx
+        mov r9, rdx
+        lea rcx, [rsp + AB_TMP]
+        mov rdx, qword ptr [rsi + AN_TEXT]
+        mov r8d, dword ptr [rsi + AN_NTEXT]
+        mov dword ptr [rsp + 32], r10d
+        mov qword ptr [rsp + 40], 0
+        mov qword ptr [rsp + 48], 0
+        call text_box
+        mov eax, dword ptr [rbx + RC_L]
+        mov ecx, dword ptr [rsp + AB_TMP + RC_L]
+        cmp eax, ecx
+        cmovg eax, ecx
+        mov edx, dword ptr [rbx + RC_T]
+        mov ecx, dword ptr [rsp + AB_TMP + RC_T]
+        cmp edx, ecx
+        cmovg edx, ecx
+        mov r8d, dword ptr [rbx + RC_R]
+        mov ecx, dword ptr [rsp + AB_TMP + RC_R]
+        cmp r8d, ecx
+        cmovl r8d, ecx
+        mov r9d, dword ptr [rbx + RC_B]
+        mov ecx, dword ptr [rsp + AB_TMP + RC_B]
+        cmp r9d, ecx
+        cmovl r9d, ecx
+        mov ecx, 3
         jmp .Lab_inflate
 .Lab_text:                              /* glyphs like j and f overhang the measured box */
         lea rcx, [rsp + AB_TMP]
@@ -1617,17 +1705,33 @@ FUNC anno_bounds
         ret
 ENDF
 
-/* void text_draw(HDC dc, const WCHAR *t, int n, POINT pos, int px, uint32_t color) */
-#define TD_FRAME 72
-#define TD_OLD 40
-#define TD_RC 48
-#define TD_PX (TD_FRAME + 32 + 40)
+/* void text_draw(HDC dc, const WCHAR *t, int n, POINT pos, int px, uint32_t color):
+ * 自动折行（选区右边界内）后逐行绘制。文字加粗，白色描边，描边外再罩一圈很淡
+ * 的黑影，这样在浅色、深色和花哨的背景上都能看清。 */
+#define TD_FRAME 152
+#define TD_RC 40
+#define TD_RAD2 56                      /* 本遍的半径（描边宽度，或 0） */
+#define TD_MAXR2 60                     /* 半径的平方 */
+#define TD_SY 64                        /* 纵向偏移 */
+#define TD_SX 68                        /* 横向偏移 */
+#define TD_YY 72                        /* 纵向偏移的平方 */
+#define TD_PASS 76                      /* 0 黑影，1 白边，2 正文 */
+#define TD_TP 80                        /* 本行文字 */
+#define TD_CNT 88                       /* 本行字符数 */
+#define TD_BX 92                        /* 本行左边界 */
+#define TD_BY 96                        /* 本行顶部 */
+#define TD_RAD 100                      /* 描边宽度 */
+#define TD_PX (TD_FRAME + 64 + 40)
 #define TD_COLOR (TD_PX + 8)
 FUNC text_draw
         PUSHREG rbx
         PUSHREG rsi
         PUSHREG rdi
+        PUSHREG rbp
         PUSHREG r12
+        PUSHREG r13
+        PUSHREG r14
+        PUSHREG r15
         ALLOC TD_FRAME
         ENDPROLOG
         test r8d, r8d
@@ -1636,42 +1740,158 @@ FUNC text_draw
         mov rsi, rdx
         mov edi, r8d
         mov r12, r9
-        mov ecx, dword ptr [rsp + TD_PX]
-        xor edx, edx
+        mov r13d, dword ptr [rsp + TD_PX]
+        mov rcx, rsi
+        mov edx, edi
+        mov r8d, r13d
+        mov r9d, r12d                   /* pos.x：折行左边界 */
+        call text_wrap
+        test eax, eax
+        jle .Ltd_ret
+        mov r14d, eax                   /* 行数 */
+        mov ecx, r13d
+        mov edx, 1                      /* 加粗 */
         call get_font
         mov rcx, rbx
         mov rdx, rax
         API SelectObject
-        mov qword ptr [rsp + TD_OLD], rax
+        mov r15, rax                    /* 旧字体 */
         mov rcx, rbx
         mov edx, OB_TRANSPARENT
         API SetBkMode
+        /* 描边 = px / 12 像素，落在 1..3 之间 */
+        mov eax, r13d
+        cdq
+        mov ecx, 12
+        idiv ecx
+        test eax, eax
+        jg .Ltd_rad_min
+        mov eax, 1
+.Ltd_rad_min:
+        cmp eax, 3
+        jle .Ltd_rad_ok
+        mov eax, 3
+.Ltd_rad_ok:
+        mov dword ptr [rsp + TD_RAD], eax
+        mov dword ptr [rsp + TD_PASS], 0
+.Ltd_pass:
+        mov eax, dword ptr [rsp + TD_PASS]
+        cmp eax, 3
+        jge .Ltd_done
+        /* 半径：黑影比描边多 1 像素，白边等于描边，正文不偏移 */
+        mov ecx, dword ptr [rsp + TD_RAD]
+        test eax, eax
+        jne .Ltd_p_not0
+        inc ecx
+        jmp .Ltd_p_rad
+.Ltd_p_not0:
+        cmp eax, 1
+        je .Ltd_p_rad
+        xor ecx, ecx
+.Ltd_p_rad:
+        mov dword ptr [rsp + TD_RAD2], ecx
+        mov eax, ecx
+        imul eax, eax
+        mov dword ptr [rsp + TD_MAXR2], eax
+        /* 颜色：黑影、白边、正文色 */
+        mov eax, dword ptr [rsp + TD_PASS]
+        mov edx, 0xFFFFFF
+        test eax, eax
+        je .Ltd_p_black
+        cmp eax, 1
+        je .Ltd_p_setcolor
         mov edx, dword ptr [rsp + TD_COLOR]
-        bswap edx                       /* cref */
-        shr edx, 8
+        jmp .Ltd_p_setcolor
+.Ltd_p_black:
+        xor edx, edx
+.Ltd_p_setcolor:
+        mov eax, edx
+        bswap eax
+        shr eax, 8                      /* cref */
         mov rcx, rbx
+        mov edx, eax
         API SetTextColor
-        mov eax, r12d
-        mov rdx, r12
-        shr rdx, 32
-        mov dword ptr [rsp + TD_RC + RC_L], eax
+        xor ebp, ebp                    /* 行号 */
+.Ltd_line:
+        cmp ebp, r14d
+        jge .Ltd_pass_next
+        mov r11, qword ptr [rip + tw_start]
+        mov eax, dword ptr [r11 + rbp*4]
+        mov r10, qword ptr [rip + tw_end]
+        mov ecx, dword ptr [r10 + rbp*4]
+        sub ecx, eax                    /* 本行字符数 */
+        mov dword ptr [rsp + TD_CNT], ecx
+        lea rdx, [rsi + rax*2]
+        mov qword ptr [rsp + TD_TP], rdx
+        mov eax, dword ptr [rip + tw_lh]
+        imul eax, ebp
+        mov r9d, r12d                   /* x */
+        mov dword ptr [rsp + TD_BX], r9d
+        mov rcx, r12
+        shr rcx, 32
+        add ecx, eax                    /* 本行顶部 y */
+        mov dword ptr [rsp + TD_BY], ecx
+        mov eax, dword ptr [rsp + TD_RAD2]
+        neg eax
+        mov dword ptr [rsp + TD_SY], eax
+.Ltd_sy:
+        mov eax, dword ptr [rsp + TD_SY]
+        cmp eax, dword ptr [rsp + TD_RAD2]
+        jg .Ltd_line_next
+        mov edx, eax
+        imul edx, edx
+        mov dword ptr [rsp + TD_YY], edx
+        mov eax, dword ptr [rsp + TD_RAD2]
+        neg eax
+        mov dword ptr [rsp + TD_SX], eax
+.Ltd_sx:
+        mov eax, dword ptr [rsp + TD_SX]
+        cmp eax, dword ptr [rsp + TD_RAD2]
+        jg .Ltd_sy_next
+        mov edx, eax
+        imul edx, edx
+        add edx, dword ptr [rsp + TD_YY] /* dx*dx + dy*dy */
+        cmp edx, dword ptr [rsp + TD_MAXR2]
+        jg .Ltd_sx_next
+        mov ecx, dword ptr [rsp + TD_BX]
+        add ecx, eax
+        mov dword ptr [rsp + TD_RC + RC_L], ecx
+        mov edx, dword ptr [rsp + TD_BY]
+        add edx, dword ptr [rsp + TD_SY]
         mov dword ptr [rsp + TD_RC + RC_T], edx
-        add eax, 32000
+        add ecx, 32000
+        mov dword ptr [rsp + TD_RC + RC_R], ecx
         add edx, 32000
-        mov dword ptr [rsp + TD_RC + RC_R], eax
         mov dword ptr [rsp + TD_RC + RC_B], edx
         mov rcx, rbx
-        mov rdx, rsi
-        mov r8d, edi
+        mov rdx, qword ptr [rsp + TD_TP]
+        mov r8d, dword ptr [rsp + TD_CNT]
         lea r9, [rsp + TD_RC]
         mov dword ptr [rsp + 32], OB_DT_TEXT
         API DrawTextW
+.Ltd_sx_next:
+        inc dword ptr [rsp + TD_SX]
+        jmp .Ltd_sx
+.Ltd_sy_next:
+        inc dword ptr [rsp + TD_SY]
+        jmp .Ltd_sy
+.Ltd_line_next:
+        inc ebp
+        jmp .Ltd_line
+.Ltd_pass_next:
+        inc dword ptr [rsp + TD_PASS]
+        jmp .Ltd_pass
+.Ltd_done:
         mov rcx, rbx
-        mov rdx, qword ptr [rsp + TD_OLD]
+        mov rdx, r15
         API SelectObject
 .Ltd_ret:
         add rsp, TD_FRAME
+        pop r15
+        pop r14
+        pop r13
         pop r12
+        pop rbp
         pop rdi
         pop rsi
         pop rbx
@@ -1696,6 +1916,7 @@ ENDF
 #define AR_NUM 80                       /* the number's digits end at AR_NUM + 24 */
 #define AR_N 104
 #define AR_OLD 112
+#define AR_LH 120                       /* the number's caption: its line height */
 FUNC anno_render
         PUSHREG rbx
         PUSHREG rsi
@@ -2013,6 +2234,97 @@ FUNC anno_render
         mov rcx, rdi
         mov rdx, qword ptr [rsp + AR_OLD]
         API SelectObject
+        /* its caption, right of the disc, with an arrow from the disc to it */
+        cmp dword ptr [rbx + AN_NTEXT], 0
+        jle .Lar_flush
+        cmp qword ptr [rbx + AN_TEXT], 0
+        je .Lar_flush
+        mov ecx, dword ptr [rbx + AN_SIZE]      /* px = max(8, r + r / 4), the digits' size */
+        mov eax, ecx
+        shr eax, 2
+        add eax, ecx
+        cmp eax, 8
+        jge 6f
+        mov eax, 8
+6:      mov dword ptr [rsp + AR_N], eax
+        mov r11, qword ptr [rbx + AN_PT]
+        mov ecx, dword ptr [rbx + AN_SIZE]      /* label.x = cx + r + r / 2 + 3 */
+        mov eax, ecx
+        shr eax, 1
+        add eax, 3
+        add eax, ecx
+        add eax, dword ptr [r11 + PT_X]
+        mov edx, dword ptr [r11 + PT_Y]
+        shl rdx, 32
+        mov ecx, eax
+        or rdx, rcx
+        mov qword ptr [rsp + AR_OLD], rdx       /* the label's start; its line's middle */
+        lea rcx, [rsp + AR_RC]                  /* text_box(&rc, t, n, pos, px, NULL, &lh) */
+        mov rdx, qword ptr [rbx + AN_TEXT]
+        mov r8d, dword ptr [rbx + AN_NTEXT]
+        mov r9, qword ptr [rsp + AR_OLD]
+        mov eax, dword ptr [rsp + AR_N]
+        mov dword ptr [rsp + 32], eax
+        mov qword ptr [rsp + 40], 0
+        lea rax, [rsp + AR_LH]
+        mov qword ptr [rsp + 48], rax
+        call text_box
+        mov eax, dword ptr [rsp + AR_LH]        /* pos.y = the middle - lh / 2 */
+        mov ecx, eax
+        shr ecx, 31
+        add eax, ecx
+        sar eax, 1
+        mov rdx, qword ptr [rsp + AR_OLD]
+        mov rcx, rdx
+        sar rcx, 32
+        sub ecx, eax
+        shl rcx, 32
+        mov edx, edx
+        or rdx, rcx
+        mov qword ptr [rsp + AR_OLD], rdx
+        mov r11, qword ptr [rbx + AN_PT]        /* the arrow: the disc's edge to the text */
+        mov edx, dword ptr [r11 + PT_Y]
+        mov ecx, dword ptr [rbx + AN_SIZE]
+        lea r8d, [rcx + 1]
+        add r8d, dword ptr [r11 + PT_X]         /* x0 */
+        mov r9d, dword ptr [rsp + AR_OLD]       /* x1 = the text's left - 3 */
+        sub r9d, 3
+        cmp r9d, r8d
+        jle 7f
+        xorps xmm1, xmm1
+        cvtsi2ss xmm1, r8d
+        xorps xmm2, xmm2
+        cvtsi2ss xmm2, edx
+        xorps xmm3, xmm3
+        cvtsi2ss xmm3, r9d
+        movss xmm4, dword ptr [rip + .Lf_half]
+        addss xmm1, xmm4
+        addss xmm2, xmm4
+        addss xmm3, xmm4
+        movaps xmm0, xmm2
+        addss xmm0, xmm4
+        movss dword ptr [rsp + 32], xmm0
+        mov eax, dword ptr [rbx + AN_SIZE]      /* w = max(2, r / 4) */
+        shr eax, 2
+        cmp eax, 2
+        jge 8f
+        mov eax, 2
+8:      xorps xmm0, xmm0
+        cvtsi2ss xmm0, eax
+        movss dword ptr [rsp + 40], xmm0
+        mov eax, dword ptr [rbx + AN_COLOR]
+        mov dword ptr [rsp + 48], eax
+        mov rcx, rsi
+        call d_arrow
+7:      mov rcx, rdi
+        mov rdx, qword ptr [rbx + AN_TEXT]
+        mov r8d, dword ptr [rbx + AN_NTEXT]
+        mov r9, qword ptr [rsp + AR_OLD]
+        mov eax, dword ptr [rsp + AR_N]
+        mov dword ptr [rsp + 32], eax
+        mov eax, dword ptr [rbx + AN_COLOR]
+        mov dword ptr [rsp + 40], eax
+        call text_draw
 .Lar_flush:
         add rsp, AR_FRAME
         pop r13

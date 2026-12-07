@@ -553,7 +553,11 @@ FUNC on_lbutton_down
         mov ecx, 1                      /* typing: the click ends the text */
         call text_end
         cmp dword ptr [rip + O + OV_TOOL], T_TEXT
-        jne .Lld_refresh
+        je .Lld_text_again
+        cmp dword ptr [rip + O + OV_TOOL], T_NUMBER
+        je .Lld_number                  /* a number's caption done: the next number there */
+        jmp .Lld_refresh
+.Lld_text_again:
         mov eax, dword ptr [rip + O + OV_NANN]
         cmp eax, dword ptr [rsp + LD_A + 4]
         jl .Lld_blank                   /* kept blank, so deleted: nothing of it is left */
@@ -654,6 +658,7 @@ FUNC on_lbutton_down
         mov edx, dword ptr [rip + O + OV_SIZE_IDX]
         call tool_px
         mov dword ptr [rsp + LD_A + AN_SIZE], eax
+        mov dword ptr [rsp], eax        /* its radius: commit_anno clears the Anno */
         call next_number
         mov dword ptr [rsp + LD_A + AN_NUM], eax
         lea rcx, [rsp + LD_A]
@@ -664,6 +669,23 @@ FUNC on_lbutton_down
         jz 1f
         xor edx, edx
         call commit_anno
+        /* its caption: the editor opens at the disc's right, to be typed at once */
+        mov eax, dword ptr [rsp]        /* r */
+        mov edx, eax
+        shr edx, 1
+        add edx, 3                      /* the gap to the disc */
+        add eax, edx
+        mov ecx, ebx
+        add ecx, eax                    /* label.x = disc.x + r + gap */
+        mov rax, rbx
+        sar rax, 32
+        shl rax, 32                     /* label.y = the disc's middle */
+        or rax, rcx
+        mov rcx, rax
+        mov edx, dword ptr [rsp]
+        call text_begin_label
+        mov eax, dword ptr [rip + O + OV_NANN]  /* the number just added takes the caption */
+        mov dword ptr [rip + O + OV_TE_EDIT1], eax
         jmp .Lld_refresh
 1:      call anno_free
 .Lld_refresh:

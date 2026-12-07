@@ -1699,6 +1699,53 @@ FUNC text_begin
         ret
 ENDF
 
+/* void text_begin_label(POINT p, int r): the number tool's caption, typed at once.
+ * p: where the text's line starts and is centered vertically (right of the disc);
+ * r: the disc's radius, which sizes the text like its digits. */
+FUNC text_begin_label
+        PUSHREG rbx
+        PUSHREG rsi
+        ALLOC 104                       /* [32..]: text_box's arguments; 64: its box; 88: line height */
+        ENDPROLOG
+        mov rbx, rcx
+        mov esi, edx
+        call text_begin
+        mov eax, esi
+        shr eax, 2
+        add eax, esi                    /* r + r / 4: the digits' font */
+        cmp eax, 8
+        jge 1f
+        mov eax, 8
+1:      mov dword ptr OV(OV_TE_PX), eax
+        mov dword ptr [rsp + 32], eax   /* text_box(L"", 0, p, px, NULL, &lh) */
+        mov qword ptr [rsp + 40], 0
+        lea rax, [rsp + 88]
+        mov qword ptr [rsp + 48], rax
+        lea rcx, [rsp + 64]
+        lea rdx, [rip + .Lempty]
+        xor r8d, r8d
+        mov r9, rbx
+        call text_box
+        mov eax, dword ptr [rsp + 88]   /* lh */
+        mov ecx, eax
+        shr ecx, 31
+        add eax, ecx
+        sar eax, 1                      /* lh / 2 */
+        mov rdx, qword ptr OV(OV_TE_POS)
+        mov rcx, rdx
+        sar rcx, 32
+        sub ecx, eax
+        shl rcx, 32
+        mov edx, edx
+        or rdx, rcx
+        mov qword ptr OV(OV_TE_POS), rdx
+        call text_caret_create
+        add rsp, 104
+        pop rsi
+        pop rbx
+        ret
+ENDF
+
 /* void text_edit(int i): type into an existing text annotation again; it is hidden
  * while the editor shows it */
 FUNC text_edit
@@ -1828,6 +1875,8 @@ FUNC text_end
         cmp dword ptr [rdi + AN_COLOR], ecx
         jne .Ltn_store
         mov rcx, qword ptr [rdi + AN_TEXT]
+        test rcx, rcx
+        jz .Ltn_store
         mov rdx, qword ptr OV(OV_TE_BUF)
         xor r8d, r8d                    /* len > 0: not blank */
 .Ltn_cmp:
@@ -1856,8 +1905,10 @@ FUNC text_end
         mov eax, dword ptr OV(OV_TE_LEN)
         mov dword ptr [rdi + AN_NTEXT], eax
         mov eax, dword ptr OV(OV_TE_PX)
+        cmp dword ptr [rdi + AN_TOOL], T_NUMBER
+        je 1f                           /* a number keeps its radius: the text only */
         mov dword ptr [rdi + AN_SIZE], eax
-        mov eax, dword ptr OV(OV_TE_COLOR)
+1:      mov eax, dword ptr OV(OV_TE_COLOR)
         mov dword ptr [rdi + AN_COLOR], eax
         mov ecx, OP_EDIT
         mov edx, ebx
@@ -2102,6 +2153,7 @@ ENDF
 #define IA_FIT 84
 #define IA_SZ 88                        /* SIZE */
 #define IA_OLD 96
+#define IA_LINE 104                     /* 行号 */
 FUNC text_index_at
         PUSHREG rbx
         PUSHREG rsi
@@ -2109,7 +2161,7 @@ FUNC text_index_at
         PUSHREG r12
         PUSHREG r13
         PUSHREG r14
-        ALLOC 104
+        ALLOC 120
         ENDPROLOG
         mov rbx, rcx
         lea rcx, [rsp + IA_BOX]
@@ -2128,27 +2180,36 @@ FUNC text_index_at
         adc ecx, 0
         cdq
         idiv ecx                        /* the line, from 0 */
-        xor r12d, r12d                  /* its start */
-        xor r13d, r13d                  /* its end */
-1:      cmp r13d, edi
-        jae 3f
-        cmp word ptr [rsi + r13*2], 10
-        je 2f
-        inc r13d
-        jmp 1b
-2:      test eax, eax
-        jz 3f
-        dec eax
-        inc r13d
-        mov r12d, r13d
-        jmp 1b
+        mov dword ptr [rsp + IA_LINE], eax
+        mov rcx, rsi                    /* t */
+        mov edx, edi                    /* n */
+        mov r8d, dword ptr OV(OV_TE_PX)
+        mov r9d, dword ptr OV(OV_TE_POS + PT_X)
+        call text_wrap                  /* 自动折行后的行 */
+        test eax, eax
+        jle 5f
+        mov ecx, eax
+        mov eax, dword ptr [rsp + IA_LINE]
+        test eax, eax
+        jge 6f
+        xor eax, eax                    /* 在文字上方：第一行 */
+6:      cmp eax, ecx
+        jb 2f
+        lea eax, [rcx - 1]              /* 超出：取最后一行 */
+2:      mov r11, qword ptr [rip + tw_start]
+        mov r12d, dword ptr [r11 + rax*4] /* 行首 */
+        mov r11, qword ptr [rip + tw_end]
+        mov r13d, dword ptr [r11 + rax*4] /* 行尾 */
+        jmp 3f
+5:      xor r12d, r12d                  /* 排版失败：整段当一行 */
+        mov r13d, edi
 3:      mov r14d, ebx                   /* x from the line's start */
         sub r14d, dword ptr OV(OV_TE_POS + PT_X)
         xor ecx, ecx
         test r14d, r14d
         cmovs r14d, ecx
         mov ecx, dword ptr OV(OV_TE_PX)
-        xor edx, edx
+        mov edx, 1                      /* 加粗：与 text_draw 一致 */
         call get_font
         mov rcx, qword ptr OV(OV_MDC)
         mov rdx, rax
@@ -2206,7 +2267,7 @@ FUNC text_index_at
         mov rdx, qword ptr [rsp + IA_OLD]
         API SelectObject
         mov eax, ebx
-        add rsp, 104
+        add rsp, 120
         pop r14
         pop r13
         pop r12
@@ -2364,45 +2425,41 @@ FUNC text_key
 .Lk_home:
         test esi, esi
         jnz .Lk_first
-1:      test r12d, r12d
-        jz .Lk_set
-        cmp word ptr [r8 + r12*2 - 2], 10
-        je .Lk_set
-        dec r12d
-        jmp 1b
+        lea rcx, [rsp + 56]             /* 折行后：到本可视行首 */
+        TEXTBOX_TE 72, 80
+        mov edx, dword ptr [rsp + 76]
+        mov eax, 0x80000001
+        mov ecx, eax
+        shl rdx, 32
+        or rcx, rdx
+        call text_index_at
+        mov r12d, eax
+        jmp .Lk_set
 .Lk_end:
         test esi, esi
         jnz .Lk_last
-1:      cmp r12d, r9d
-        jae .Lk_set
-        cmp word ptr [r8 + r12*2], 10
-        je .Lk_set
-        inc r12d
-        jmp 1b
+        lea rcx, [rsp + 56]             /* 折行后：到本可视行尾 */
+        TEXTBOX_TE 72, 80
+        mov edx, dword ptr [rsp + 76]
+        mov eax, 0x7FFFFFFF
+        mov ecx, eax
+        shl rdx, 32
+        or rcx, rdx
+        call text_index_at
+        mov r12d, eax
+        jmp .Lk_set
 .Lk_up:
-        mov eax, r12d
-1:      test eax, eax
-        jz .Lk_first
-        dec eax
-        cmp word ptr [r8 + rax*2], 10
-        jne 1b
         mov ebx, -1                     /* the line above: the caret's y - 1 */
         jmp .Lk_vert
 .Lk_first:
         xor r12d, r12d
         jmp .Lk_set
 .Lk_down:
-        mov eax, r12d
-1:      cmp eax, r9d
-        jae .Lk_last
-        cmp word ptr [r8 + rax*2], 10
-        je 2f
-        inc eax
-        jmp 1b
+        xor ebx, ebx                    /* the line below: the caret's y + the line height */
+        jmp .Lk_vert
 .Lk_last:
         mov r12d, r9d
         jmp .Lk_set
-2:      xor ebx, ebx                    /* the line below: the caret's y + the line height */
 .Lk_vert:
         lea rcx, [rsp + 56]
         TEXTBOX_TE 72, 80
@@ -2446,6 +2503,7 @@ ENDF
 #define SP_OLD 120
 #define SP_A 128                        /* the line's part: [SP_A, SP_B) */
 #define SP_B 132
+#define SP_LS 136                       /* 行首 */
 FUNC text_sel_paint
         PUSHREG rbx
         PUSHREG rsi
@@ -2455,7 +2513,7 @@ FUNC text_sel_paint
         PUSHREG r13
         PUSHREG r14
         PUSHREG r15
-        ALLOC 136
+        ALLOC 152
         ENDPROLOG
         mov rbx, rcx
         mov rbp, rdx
@@ -2478,26 +2536,31 @@ FUNC text_sel_paint
         shr eax, 8
         mov dword ptr [rsp + SP_HT], eax
         mov ecx, dword ptr OV(OV_TE_PX)
-        xor edx, edx
+        mov edx, 1                      /* 加粗：与 text_draw 一致 */
         call get_font
         mov rcx, qword ptr OV(OV_MDC)
         mov rdx, rax
         API SelectObject
         mov qword ptr [rsp + SP_OLD], rax
         mov rsi, qword ptr OV(OV_TE_BUF)
-        xor r14d, r14d                  /* the line's start */
-        mov r15d, dword ptr OV(OV_TE_POS + PT_Y)
+        xor r14d, r14d                  /* 行号 */
+        mov r15d, dword ptr OV(OV_TE_POS + PT_Y) /* 行顶部 y */
 .Lsp_line:
-        mov edi, r14d                   /* its end */
-1:      cmp edi, dword ptr OV(OV_TE_LEN)
-        jae 2f
-        cmp word ptr [rsi + rdi*2], 10
-        je 2f
-        inc edi
-        jmp 1b
-2:      mov eax, r12d
-        cmp eax, r14d
-        cmovb eax, r14d
+        mov rcx, rsi
+        mov edx, dword ptr OV(OV_TE_LEN)
+        mov r8d, dword ptr OV(OV_TE_PX)
+        mov r9d, dword ptr OV(OV_TE_POS + PT_X)
+        call text_wrap                  /* 每次重算：text_draw 也会用这些数组 */
+        cmp r14d, eax
+        jae .Lsp_done
+        mov r11, qword ptr [rip + tw_start]
+        mov eax, dword ptr [r11 + r14*4]
+        mov dword ptr [rsp + SP_LS], eax /* 行首 */
+        mov r11, qword ptr [rip + tw_end]
+        mov edi, dword ptr [r11 + r14*4] /* 行尾 */
+        mov eax, r12d
+        cmp eax, dword ptr [rsp + SP_LS]
+        cmovl eax, dword ptr [rsp + SP_LS]
         mov ecx, r13d
         cmp ecx, edi
         cmova ecx, edi
@@ -2506,18 +2569,20 @@ FUNC text_sel_paint
         mov dword ptr [rsp + SP_A], eax
         mov dword ptr [rsp + SP_B], ecx
         mov rcx, qword ptr OV(OV_MDC)
-        lea rdx, [rsi + r14*2]
+        mov edx, dword ptr [rsp + SP_LS]
+        lea rdx, [rsi + rdx*2]
         mov r8d, eax
-        sub r8d, r14d
+        sub r8d, dword ptr [rsp + SP_LS]
         lea r9, [rsp + SP_SZ]
         API GetTextExtentPoint32W
         mov eax, dword ptr [rsp + SP_SZ]
         add eax, dword ptr OV(OV_TE_POS + PT_X)
         mov dword ptr [rsp + SP_RC + RC_L], eax
         mov rcx, qword ptr OV(OV_MDC)
-        lea rdx, [rsi + r14*2]
+        mov edx, dword ptr [rsp + SP_LS]
+        lea rdx, [rsi + rdx*2]
         mov r8d, dword ptr [rsp + SP_B]
-        sub r8d, r14d
+        sub r8d, dword ptr [rsp + SP_LS]
         lea r9, [rsp + SP_SZ]
         API GetTextExtentPoint32W
         mov eax, dword ptr [rsp + SP_SZ]
@@ -2546,9 +2611,7 @@ FUNC text_sel_paint
         mov rcx, rbp
         call text_draw
 .Lsp_next:
-        cmp edi, r13d
-        jae .Lsp_done
-        lea r14d, [rdi + 1]
+        inc r14d
         add r15d, dword ptr [rsp + SP_LH]
         jmp .Lsp_line
 .Lsp_done:
@@ -2556,7 +2619,7 @@ FUNC text_sel_paint
         mov rdx, qword ptr [rsp + SP_OLD]
         API SelectObject
         API GdiFlush
-        add rsp, 136
+        add rsp, 152
         pop r15
         pop r14
         pop r13
