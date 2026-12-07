@@ -15,7 +15,6 @@ set V=%V:L"=%
 set V=%V:"=%
 if not exist build\dist mkdir build\dist
 copy /y build\sniplite.exe "build\dist\sniplite_%V%_portable_x64.exe" >nul
-if exist build\sniplite_win_setup_amd64.exe copy /y build\sniplite_win_setup_amd64.exe build\dist\ >nul
 echo [pack] done. output folder: build\dist
 dir /b build\dist
 pause
