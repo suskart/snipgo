@@ -51,7 +51,7 @@ static HWND widget(Flow *f, int id, int kind, const WCHAR *text, int x, int y, i
             flags |= WS_TABSTOP | WS_CLIPCHILDREN | CBS_DROPDOWNLIST | CBS_OWNERDRAWFIXED | CBS_HASSTRINGS | WS_VSCROLL;
             break;
         case ROW_KEY:
-            cls = L"sniplite.hotkey";
+            cls = L"snipgo.hotkey";
             flags |= WS_TABSTOP;
             break;
         case ROW_PROGRESS:
@@ -353,7 +353,7 @@ static int compose_page(int which, int width, bool create)
         break;
     case PG_UPDATE: {
         WCHAR version[128];
-        wsprintfW(version, T(U_VERSION), SNIPLITE_VERSION);
+        wsprintfW(version, T(U_VERSION), SNIPGO_VERSION);
         full_help(f, IDC_U_VERSION, ROW_TEXT, version, 28, S.portable ? S_P_UPDATE_PORTABLE : S_U_HINT);
         if (S.portable) {
             break;

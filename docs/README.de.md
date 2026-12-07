@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../pics/icon.png" width="96" alt="sniplite-Symbol">
+<img src="../pics/icon.png" width="96" alt="snipgo-Symbol">
 
-# sniplite
+# snipgo
 
 **Ein winziges, schnelles Werkzeug für Screenshots und Pins, im Kern in Assembler geschrieben**
 
@@ -41,10 +41,10 @@
 
 Den neuesten Installer gibt es unter [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
 
-Die portable Standardausgabe heißt `sniplite_<Version>_portable_x64.exe`. Für die Offline-Texterkennung starten Sie `sniplite_<Version>_portable_with_OCR_x64.exe` in einem beschreibbaren Ordner. Bei der ersten Texterkennung legt das Programm dort den Ordner `ocr/` an. Alternativ können Sie die EXE mit 7-Zip entpacken und die enthaltene `sniplite.exe` starten.
+Die portable Standardausgabe heißt `snipgo_<Version>_portable_x64.exe`. Für die Offline-Texterkennung starten Sie `snipgo_<Version>_portable_with_OCR_x64.exe` in einem beschreibbaren Ordner. Bei der ersten Texterkennung legt das Programm dort den Ordner `ocr/` an. Alternativ können Sie die EXE mit 7-Zip entpacken und die enthaltene `snipgo.exe` starten.
 
 > [!TIP]
-> Das Symbol sitzt am rechten Ende der Taskleiste; ist es nicht zu sehen, klicken Sie dort auf den kleinen Pfeil. Damit es sichtbar bleibt, suchen Sie in den Windows-Einstellungen nach „Weitere Taskleistensymbole“ und schalten sniplite ein.
+> Das Symbol sitzt am rechten Ende der Taskleiste; ist es nicht zu sehen, klicken Sie dort auf den kleinen Pfeil. Damit es sichtbar bleibt, suchen Sie in den Windows-Einstellungen nach „Weitere Taskleistensymbole“ und schalten snipgo ein.
 
 ## Standard-Tastenkürzel
 
@@ -76,7 +76,7 @@ Die portable Standardausgabe heißt `sniplite_<Version>_portable_x64.exe`. Für 
 
 Die drei Punkte wählen voreingestellte Größen. Mit dem Regler rechts oder dem Mausrad lässt sich die Größe pixelweise anpassen. Im Bildeditor über dem Bild Strg + Mausrad verwenden.
 
-Ein Klick auf die Größenangabe über einer Auswahl öffnet dasselbe Fenster: Position und Größe in Pixeln, wie `sniplite capture --rect` sie nimmt, und Vorgaben wie 1920 × 1080.
+Ein Klick auf die Größenangabe über einer Auswahl öffnet dasselbe Fenster: Position und Größe in Pixeln, wie `snipgo capture --rect` sie nimmt, und Vorgaben wie 1920 × 1080.
 
 Ohne gewähltes Werkzeug lässt sich alles, was auf eine Aufnahme gezeichnet ist, an eine andere Stelle ziehen; mit dem Textwerkzeug bearbeitet ein Klick einen Text, Ziehen verschiebt ihn.
 
@@ -84,7 +84,7 @@ Beim Schreiben eines Textes bewegen die Pfeiltasten, Pos1, Ende und ein Klick di
 
 Drücken Sie bei einem fokussierten Pin die Leertaste oder wählen Sie per Rechtsklick **Bild bearbeiten**. Die Eingabetaste übernimmt die Änderungen in den Pin und kopiert das Ergebnis. Ctrl+T übernimmt sie nur in den Pin. Während einer Aufnahme heftet Ctrl+T die Auswahl direkt an und lässt die Zwischenablage unverändert. Außerhalb einer Aufnahme heftet F3 den aktuellen Inhalt der Zwischenablage an.
 
-„Aufnehmen & kopieren“ hat keine Taste, bis Sie in den Einstellungen auf der Seite Tasten eine festlegen: damit wird die Auswahl kopiert, sobald die Maus sie loslässt, ohne Werkzeugleiste dazwischen. Auch der Farbwähler hat keine Taste, bis Sie dort eine festlegen; er steht auch im Tray-Menü, und `sniplite pick` öffnet ihn. Ein Klick kopiert die Farbe unter dem Mauszeiger als #RRGGBB, Umschalt wechselt zu R, G, B, Esc oder ein Rechtsklick schließt ihn.
+„Aufnehmen & kopieren“ hat keine Taste, bis Sie in den Einstellungen auf der Seite Tasten eine festlegen: damit wird die Auswahl kopiert, sobald die Maus sie loslässt, ohne Werkzeugleiste dazwischen. Auch der Farbwähler hat keine Taste, bis Sie dort eine festlegen; er steht auch im Tray-Menü, und `snipgo pick` öffnet ihn. Ein Klick kopiert die Farbe unter dem Mauszeiger als #RRGGBB, Umschalt wechselt zu R, G, B, Esc oder ein Rechtsklick schließt ihn.
 
 Um bei der Bereichsauswahl auch Steuerelemente über Windows UI Automation zu erkennen, wählen Sie **Fenster und Oberflächenelemente** unter **Einstellungen → Aufnahme → Erkennung**. Zeigen Sie auf das Ziel und wechseln Sie per Mausrad zwischen den erkannten Bereichen.
 
@@ -102,7 +102,7 @@ Die Teile, die schnell sein müssen (Aufnahme, Komposition, Zeichnen und Aufnahm
 
 | Programm | Download | Speicher im Leerlauf | Vom Tastenkürzel bis bereit |
 | --- | --- | --- | --- |
-| **sniplite** | 0,4 MB | 11 MB | 12 ms |
+| **snipgo** | 0,4 MB | 11 MB | 12 ms |
 | Snipaste 2.11.3 | 19 MB | 50 MB | 121 ms |
 | PixPin 3.6.6 | 66 MB | 31 MB | 142 ms |
 | Greenshot 1.3.328 | 4 MB | 16 MB | 252 ms |
@@ -117,11 +117,11 @@ Einen Bereich auswählen und **Text erkennen** wählen oder Ctrl+O drücken: Der
 
 **Wie nehme ich eine Farbe auf?**
 
-Öffnen Sie den Farbwähler über das Tray-Menü oder mit `sniplite pick`. Standardmäßig ist keine Taste zugewiesen. Für F2 legen Sie die Taste unter **Einstellungen → Tasten** fest. Ein Klick kopiert die Farbe und ermöglicht weitere Aufnahmen. Umschalt wechselt zwischen `#RRGGBB` und `R, G, B`. Esc oder ein Rechtsklick schließt den Farbwähler. Während einer Aufnahme kopiert C die Farbe unter dem Cursor. Die Tastenkürzel des Editors lassen sich unter Einstellungen → Tastenkürzel ändern.
+Öffnen Sie den Farbwähler über das Tray-Menü oder mit `snipgo pick`. Standardmäßig ist keine Taste zugewiesen. Für F2 legen Sie die Taste unter **Einstellungen → Tasten** fest. Ein Klick kopiert die Farbe und ermöglicht weitere Aufnahmen. Umschalt wechselt zwischen `#RRGGBB` und `R, G, B`. Esc oder ein Rechtsklick schließt den Farbwähler. Während einer Aufnahme kopiert C die Farbe unter dem Cursor. Die Tastenkürzel des Editors lassen sich unter Einstellungen → Tastenkürzel ändern.
 
 **Wie mache ich eine Scrollaufnahme?**
 
-Den Bereich auswählen und Ctrl+L drücken: sniplite scrollt die Seite selbst und setzt sie dabei zusammen. Ein Klick auf den Statustext der Leiste pausiert oder setzt fort; selbst scrollen geht auch. Ein Streifen neben dem Bereich zeigt das Ergebnis. Enter kopiert, Esc bricht ab; speichern, anheften oder den Text erkennen geht ebenfalls.
+Den Bereich auswählen und Ctrl+L drücken: snipgo scrollt die Seite selbst und setzt sie dabei zusammen. Ein Klick auf den Statustext der Leiste pausiert oder setzt fort; selbst scrollen geht auch. Ein Streifen neben dem Bereich zeigt das Ergebnis. Enter kopiert, Esc bricht ab; speichern, anheften oder den Text erkennen geht ebenfalls.
 
 Ein Klick auf den Stift in der Leiste öffnet die zusammengesetzte Aufnahme zur Bearbeitung. Das Mausrad verschiebt den Ausschnitt vertikal, mit gedrückter Umschalttaste horizontal. Beim Verschieben werden die Anmerkungen in die Arbeitskopie übernommen. Rückgängig gilt für den aktuellen Ausschnitt. Beim Speichern bleiben die Abmessungen des gesamten Bildes erhalten.
 
@@ -133,11 +133,11 @@ Bereich auswählen und Ctrl+Shift+R drücken: Eine kleine Leiste mit Laufzeit, P
 
 **Wo werden die Aufnahmen gespeichert?**
 
-Ctrl+S öffnet den Speichern-Dialog in dem Ordner, in dem Sie zuletzt gespeichert haben; beim ersten Mal, oder wenn es den Ordner nicht mehr gibt, im Standardspeicherort, falls Sie ihn geändert haben, sonst im Ordner Bilder. Schnellaufnahmen (Shift+F1) landen direkt im Standardspeicherort; das ist der Desktop, solange Sie ihn nicht in den Einstellungen auf der Seite Aufnahme ändern. Wer dort „Aufnahmen zusätzlich als Datei speichern“ ankreuzt, bekommt jede kopierte oder angeheftete Aufnahme auch als Datei in diesem Ordner. Unter „Dateinamenformat“ auf derselben Seite lässt sich wählen, wie die Dateien heißen, aus ein paar Mustern mit Datum und Uhrzeit. Mit „Dateinamen beginnen mit:“ darunter beginnt jeder Name mit dem Programm, dessen Fenster Sie aufgenommen haben, etwa `Obsidian_sniplite_2026-12-03_10-15-00.png`, oder mit dem Titel dieses Fensters, je nach Auswahl in der Liste darunter.
+Ctrl+S öffnet den Speichern-Dialog in dem Ordner, in dem Sie zuletzt gespeichert haben; beim ersten Mal, oder wenn es den Ordner nicht mehr gibt, im Standardspeicherort, falls Sie ihn geändert haben, sonst im Ordner Bilder. Schnellaufnahmen (Shift+F1) landen direkt im Standardspeicherort; das ist der Desktop, solange Sie ihn nicht in den Einstellungen auf der Seite Aufnahme ändern. Wer dort „Aufnahmen zusätzlich als Datei speichern“ ankreuzt, bekommt jede kopierte oder angeheftete Aufnahme auch als Datei in diesem Ordner. Unter „Dateinamenformat“ auf derselben Seite lässt sich wählen, wie die Dateien heißen, aus ein paar Mustern mit Datum und Uhrzeit. Mit „Dateinamen beginnen mit:“ darunter beginnt jeder Name mit dem Programm, dessen Fenster Sie aufgenommen haben, etwa `Obsidian_snipgo_2026-12-03_10-15-00.png`, oder mit dem Titel dieses Fensters, je nach Auswahl in der Liste darunter.
 
 **Und wenn die Tastenkürzel ein Spiel stören?**
 
-In den Einstellungen auf der Seite Tasten „Vollbild-Apps (z. B. Spielen) die Tastenkürzel überlassen“ ankreuzen: Solange ein Programm, das den ganzen Bildschirm füllt, im Vordergrund ist, gibt sniplite seine Tastenkürzel frei, und die Tasten gehen an dieses Programm; wechseln Sie zu einem anderen Fenster, holt es sie zurück. Programme, die nicht im Vollbild laufen, lassen sich unter „Tastenkürzel überlassen“ hinzufügen: auf „Verwalten“ klicken, dann mit „Neu“ einen Dateinamen wie `game.exe` eintragen oder mit „Durchsuchen“ das Programm auswählen. Oder im Tray-Menü „Tastenkürzel deaktivieren“ wählen: alle Tastenkürzel sind frei, bis Sie es noch einmal wählen.
+In den Einstellungen auf der Seite Tasten „Vollbild-Apps (z. B. Spielen) die Tastenkürzel überlassen“ ankreuzen: Solange ein Programm, das den ganzen Bildschirm füllt, im Vordergrund ist, gibt snipgo seine Tastenkürzel frei, und die Tasten gehen an dieses Programm; wechseln Sie zu einem anderen Fenster, holt es sie zurück. Programme, die nicht im Vollbild laufen, lassen sich unter „Tastenkürzel überlassen“ hinzufügen: auf „Verwalten“ klicken, dann mit „Neu“ einen Dateinamen wie `game.exe` eintragen oder mit „Durchsuchen“ das Programm auswählen. Oder im Tray-Menü „Tastenkürzel deaktivieren“ wählen: alle Tastenkürzel sind frei, bis Sie es noch einmal wählen.
 
 **Wie viel Speicher braucht es?**
 
@@ -145,7 +145,7 @@ Meist etwa 50 MB, fast alles davon belegt der Grafiktreiber, direkt nach einer A
 
 **Kann es beim Öffnen gleich aufnehmen und sich danach beenden?**
 
-Auf der Seite Allgemein der Einstellungen „Beim Öffnen aufnehmen, danach beenden“ ankreuzen. Dann startet das Öffnen von sniplite sofort eine Aufnahme, und sniplite beendet sich, wenn sie fertig ist (und ihre Pins geschlossen sind). Mit Windows gestartet, bleibt es im Tray; Umschalt beim Öffnen gedrückt halten öffnet die Einstellungen. In der Kommandozeile tut `sniplite capture --once` dasselbe.
+Auf der Seite Allgemein der Einstellungen „Beim Öffnen aufnehmen, danach beenden“ ankreuzen. Dann startet das Öffnen von snipgo sofort eine Aufnahme, und snipgo beendet sich, wenn sie fertig ist (und ihre Pins geschlossen sind). Mit Windows gestartet, bleibt es im Tray; Umschalt beim Öffnen gedrückt halten öffnet die Einstellungen. In der Kommandozeile tut `snipgo capture --once` dasselbe.
 
 **Was bleibt auf meinem Rechner zurück?**
 
@@ -153,19 +153,19 @@ Es braucht keine Administratorrechte und fasst die Registrierung nicht an. Wer e
 
 **Wie ändere ich die Sprache?**
 
-sniplite richtet sich nach der Sprache von Windows. Für eine andere öffnen Sie die Einstellungen über das Tray-Symbol und wählen sie unter Sprache.
+snipgo richtet sich nach der Sprache von Windows. Für eine andere öffnen Sie die Einstellungen über das Tray-Symbol und wählen sie unter Sprache.
 
 **Wie aktualisiere ich es?**
 
-Einmal am Tag fragt sniplite bei GitHub nach einer neueren Version. Gibt es eine, erscheint unten rechts ein Hinweis, der die Update-Seite öffnet. Updates verwenden das Installationsprogramm aus dem offiziellen GitHub-Release. Es steht auch unter Releases zum Download bereit. Geprüft wird nur die Versionsnummer, hochgeladen wird nichts; in den Einstellungen lässt sich das abschalten. Die portablen Versionen suchen nicht nach Updates: Die neue Version gibt es unter [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
+Einmal am Tag fragt snipgo bei GitHub nach einer neueren Version. Gibt es eine, erscheint unten rechts ein Hinweis, der die Update-Seite öffnet. Updates verwenden das Installationsprogramm aus dem offiziellen GitHub-Release. Es steht auch unter Releases zum Download bereit. Geprüft wird nur die Versionsnummer, hochgeladen wird nichts; in den Einstellungen lässt sich das abschalten. Die portablen Versionen suchen nicht nach Updates: Die neue Version gibt es unter [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
 
 **Wie deinstalliere ich es?**
 
-Klicken Sie im Startmenü im Ordner sniplite auf „sniplite deinstallieren“. Programm, Einstellungen und Verknüpfungen werden entfernt.
+Klicken Sie im Startmenü im Ordner snipgo auf „snipgo deinstallieren“. Programm, Einstellungen und Verknüpfungen werden entfernt.
 
 **Gibt es eine Befehlszeile?**
 
-Ja. `sniplite help` zeigt alle Befehle.
+Ja. `snipgo help` zeigt alle Befehle.
 
 ## Einstellungen
 
@@ -181,7 +181,7 @@ Ja. `sniplite help` zeigt alle Befehle.
 
 ## Open Source von Dritten
 
-sniplite selbst nutzt nur die Systembibliotheken von Windows. Das optionale Texterkennungsmodul ist die Arbeit anderer und wird unverändert mit deren Lizenzen oder Links darauf weitergegeben (im Ordner `ocr` des Moduls und auf der [Seite des Moduls](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)):
+snipgo selbst nutzt nur die Systembibliotheken von Windows. Das optionale Texterkennungsmodul ist die Arbeit anderer und wird unverändert mit deren Lizenzen oder Links darauf weitergegeben (im Ordner `ocr` des Moduls und auf der [Seite des Moduls](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)):
 
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.26.0, Copyright (c) Microsoft Corporation, MIT-Lizenz
 - Die von ONNX Runtime benötigten Laufzeitbibliotheken von [Microsoft Visual C++](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) 14.51.36247 (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`), Copyright (c) Microsoft Corporation, nicht Open Source: weitergegeben unter den [Lizenzbedingungen](https://visualstudio.microsoft.com/license-terms/) von Microsoft

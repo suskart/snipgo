@@ -1,26 +1,26 @@
-/* sniplite_win_setup_amd64.exe: the installer.
+/* snipgo_win_setup_amd64.exe: the installer.
  *
  * Per-user (no admin, no UAC), no registry. Copies the two program files that are
- * embedded as resources into the install folder, adds a Start menu folder (sniplite and
- * its uninstaller), optionally the Startup shortcut, then starts sniplite. The new files
- * are written first (*.new); only then is a running sniplite closed and both files
+ * embedded as resources into the install folder, adds a Start menu folder (snipgo and
+ * its uninstaller), optionally the Startup shortcut, then starts snipgo. The new files
+ * are written first (*.new); only then is a running snipgo closed and both files
  * swapped in, or neither. An interrupted swap is rolled back before the next install.
- * Replaced files still in use are kept as *.old for sniplite's next start to clean up.
+ * Replaced files still in use are kept as *.old for snipgo's next start to clean up.
  *
- * The install folder: the one given with /D=, else where sniplite is installed already
- * (the folder its Start menu shortcut points into), else %LOCALAPPDATA%\Programs\sniplite.
+ * The install folder: the one given with /D=, else where snipgo is installed already
+ * (the folder its Start menu shortcut points into), else %LOCALAPPDATA%\Programs\snipgo.
  * A first install may choose another folder in the window; an installation is replaced
  * where it is (to move it, uninstall it first).
  *
- *   sniplite_win_setup_amd64.exe            window: the folder, and two checkboxes: start with
+ *   snipgo_win_setup_amd64.exe            window: the folder, and two checkboxes: start with
  *                                           Windows, and the text recognition module (off unless
- *                                           ticked: sniplite then downloads it, in its preferences)
- *   sniplite_win_setup_amd64.exe /S         silent; a fresh install turns start with Windows on
- *   sniplite_win_setup_amd64.exe /update    silent, keeps the current choice
- *   ... "/D=C:\some folder\sniplite"        into that folder (a whole path; not a drive by itself)
+ *                                           ticked: snipgo then downloads it, in its preferences)
+ *   snipgo_win_setup_amd64.exe /S         silent; a fresh install turns start with Windows on
+ *   snipgo_win_setup_amd64.exe /update    silent, keeps the current choice
+ *   ... "/D=C:\some folder\snipgo"        into that folder (a whole path; not a drive by itself)
  * Exit code 0 = installed, 1 = failed or cancelled.
  *
- * The window speaks the language sniplite is set to (an installed sniplite.ini),
+ * The window speaks the language snipgo is set to (an installed snipgo.ini),
  * else the language of Windows. */
 #include "common.h"
 #include "install.h"
@@ -90,13 +90,13 @@ static bool set_dir(const WCHAR *dir)
         return false;
     while (n > 0 && full[n - 1] == L'\\')
         full[--n] = 0;
-    if (!join(I.exe, full, L"sniplite.exe"))
+    if (!join(I.exe, full, L"snipgo.exe"))
         return false;
     lstrcpyW(I.dir, full);
     return true;
 }
 
-/* Where sniplite is installed: the folder its Start menu shortcut points into, if the
+/* Where snipgo is installed: the folder its Start menu shortcut points into, if the
  * program is still there. The shortcut is read as it is, nothing is searched for. */
 static bool installed_dir(WCHAR *dir)
 {
@@ -114,7 +114,7 @@ static bool installed_dir(WCHAR *dir)
         IShellLinkW_Release(sl);
     }
     WCHAR *name = wcsrchr(exe, L'\\');
-    if (!name || lstrcmpiW(name + 1, L"sniplite.exe") || !exists(exe))
+    if (!name || lstrcmpiW(name + 1, L"snipgo.exe") || !exists(exe))
         return false;
     *name = 0;
     lstrcpyW(dir, exe);
@@ -122,7 +122,7 @@ static bool installed_dir(WCHAR *dir)
 }
 
 /* The folder picker of Windows. The program gets a folder of its own in what was picked,
- * unless a folder named sniplite was picked. */
+ * unless a folder named snipgo was picked. */
 static bool browse(HWND owner)
 {
     IFileOpenDialog *d = NULL;
@@ -143,8 +143,8 @@ static bool browse(HWND owner)
                 while (n > 0 && dir[n - 1] == L'\\')
                     dir[--n] = 0;
                 const WCHAR *last = wcsrchr(dir, L'\\');
-                if (lstrcmpiW(last ? last + 1 : dir, L"sniplite"))
-                    lstrcatW(dir, L"\\sniplite");
+                if (lstrcmpiW(last ? last + 1 : dir, L"snipgo"))
+                    lstrcatW(dir, L"\\snipgo");
                 ok = set_dir(dir);
             }
             CoTaskMemFree(path);
@@ -158,7 +158,7 @@ static bool browse(HWND owner)
 /* Close the background process (and its pins). Helper processes started from the
  * installed exe (preferences, save dialog) may keep running: their exe is moved aside.
  * One that runs as administrator never gets WM_CLOSE from here, but takes the commands
- * of sniplite.com: left running, it would go on as the old version until a restart. */
+ * of snipgo.com: left running, it would go on as the old version until a restart. */
 static bool stop_running(void)
 {
     HWND d = FindWindowW(DAEMON_CLASS, NULL);
@@ -193,7 +193,7 @@ static bool stop_running(void)
 static const struct {
     int id;
     const WCHAR *name;
-} kFiles[] = {{IDR_APP_EXE, L"sniplite.exe"}, {IDR_APP_COM, L"sniplite.com"}};
+} kFiles[] = {{IDR_APP_EXE, L"snipgo.exe"}, {IDR_APP_COM, L"snipgo.com"}};
 static bool paths(int i, WCHAR *path, WCHAR *tmp, WCHAR *old)
 {
     if (!join(path, I.dir, kFiles[i].name) || lstrlenW(path) + COUNTOF(L".rollback") > MAX_PATH)
@@ -406,7 +406,7 @@ static bool install_locked(int autostart, bool ocr)
     if (!join(journal, I.dir, SETUP_TXN) || !recover(journal))
         return false;
     for (int i = 0; i < COUNTOF(kFiles); i++)
-        if (!write_new(i)) { /* e.g. disk full: sniplite keeps running untouched */
+        if (!write_new(i)) { /* e.g. disk full: snipgo keeps running untouched */
             delete_new();
             return false;
         }
@@ -436,8 +436,8 @@ static bool install_locked(int autostart, bool ocr)
     if (committed && !install_links(&links, autostart))
         I.warnings |= WARN_LINKS;
     discard_links(&links);
-    /* Start sniplite again: the new version, or the old one if the swap failed.
-     * Break away from a terminal's job (`sniplite update --install`) like the CLI does. */
+    /* Start snipgo again: the new version, or the old one if the swap failed.
+     * Break away from a terminal's job (`snipgo update --install`) like the CLI does. */
     if (committed || exists(I.exe)) {
         WCHAR cmd[MAX_PATH + 40];
         wsprintfW(cmd, L"\"%s\" start", I.exe);
@@ -462,7 +462,7 @@ static bool install_locked(int autostart, bool ocr)
     return committed;
 }
 
-/* autostart: 1 on, 0 off, -1 leave as it is. ocr: have sniplite download its text
+/* autostart: 1 on, 0 off, -1 leave as it is. ocr: have snipgo download its text
  * recognition module (its preferences open on that page and begin). */
 static bool install(int autostart, bool ocr)
 {
@@ -553,7 +553,7 @@ static INT_PTR CALLBACK dlg_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         lf.lfHeight = lf.lfHeight * 4 / 3;
         I.title_font = CreateFontIndirectW(&lf);
         SendDlgItemMessageW(h, IDC_S_TITLE, WM_SETFONT, (WPARAM)I.title_font, TRUE);
-        SetDlgItemTextW(h, IDC_S_TITLE, L"sniplite " SNIPLITE_VERSION);
+        SetDlgItemTextW(h, IDC_S_TITLE, L"snipgo " SNIPGO_VERSION);
         SetWindowTextW(h, T(S_CAPTION));
         SetDlgItemTextW(h, IDC_S_SUB, T(S_SUB));
         SetDlgItemTextW(h, IDC_S_AUTOSTART, T(S_AUTOSTART));
@@ -585,7 +585,7 @@ static INT_PTR CALLBACK dlg_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             if (ok) {
                 I.done = true;
                 WCHAR ini[MAX_PATH]; /* own settings may use other keys */
-                bool own = join(ini, I.dir, L"sniplite.ini");
+                bool own = join(ini, I.dir, L"snipgo.ini");
                 if (own) {
                     ini_resolve(ini, COUNTOF(ini));
                     own = exists(ini);
@@ -650,7 +650,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
         if (!ExpandEnvironmentStringsW(INSTALL_DIR, dir, MAX_PATH) || dir[0] == L'%' || !set_dir(dir))
             return 1;
     }
-    if (join(ini, I.dir, L"sniplite.ini"))
+    if (join(ini, I.dir, L"snipgo.ini"))
         ini_resolve(ini, COUNTOF(ini));
     else
         ini[0] = 0;

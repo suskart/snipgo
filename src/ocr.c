@@ -258,7 +258,7 @@ bool ocr_load(const WCHAR *dir, int threads)
     }
 #endif
     OrtSessionOptions *det = NULL, *rec = NULL;
-    if (!G.env && !ok(G.o.CreateEnv(ORT_LOG_WARNING + 1, "sniplite", &G.env)))
+    if (!G.env && !ok(G.o.CreateEnv(ORT_LOG_WARNING + 1, "snipgo", &G.env)))
         return false;
     if (!G.alloc && !ok(G.o.GetAllocatorWithDefaultOptions(&G.alloc)))
         return false;

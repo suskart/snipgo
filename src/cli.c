@@ -1,4 +1,4 @@
-/* sniplite.com: console front end. Starts the background process when needed,
+/* snipgo.com: console front end. Starts the background process when needed,
  * forwards the command, prints the reply and returns its exit code. */
 #include "common.h"
 #include "lang.h"
@@ -82,7 +82,7 @@ static HWND spawn_daemon(int argc, WCHAR **argv, bool is_start, bool once)
     return d;
 }
 
-/* `sniplite update [--install] [--json]`: runs here, no background process needed. */
+/* `snipgo update [--install] [--json]`: runs here, no background process needed. */
 static int cmd_update(int ac, WCHAR **av, bool json)
 {
     bool install = false;
@@ -122,7 +122,7 @@ static int cmd_update(int ac, WCHAR **av, bool json)
     Str out = {0};
     if (json) {
         str_addf(&out, L"{\"state\":\"%s\",\"current\":\"%s\",\"latest\":\"%s\"", kState[r.state],
-                 SNIPLITE_VERSION, r.tag);
+                 SNIPGO_VERSION, r.tag);
         if (install)
             str_addf(&out, L",\"installed\":%s", installed ? L"true" : L"false");
         str_add(&out, L"}\n");
@@ -131,11 +131,11 @@ static int cmd_update(int ac, WCHAR **av, bool json)
     } else if (code != EXIT_OK) {
         str_add(&out, r.state == UPD_ERROR ? T(NET_FAILED) : T(UPD_FAILED));
     } else if (r.state == UPD_NEWER) {
-        str_addf(&out, T(NEWER), r.tag, SNIPLITE_VERSION);
+        str_addf(&out, T(NEWER), r.tag, SNIPGO_VERSION);
     } else if (r.state == UPD_NONE) {
         str_add(&out, T(NO_RELEASE));
     } else {
-        str_addf(&out, T(LATEST), SNIPLITE_VERSION);
+        str_addf(&out, T(LATEST), SNIPGO_VERSION);
     }
     if (out.p)
         print(out.p, code != EXIT_OK && !json);
@@ -156,12 +156,12 @@ int wmain(int argc, WCHAR **argv)
     }
     const WCHAR *c = av[0];
     if (arg_eq(c, L"help") || arg_eq(c, L"-h") || arg_eq(c, L"--help") || arg_eq(c, L"/?")) {
-        print(L"sniplite " SNIPLITE_VERSION, false);
+        print(L"snipgo " SNIPGO_VERSION, false);
         print(T(HELP), false);
         return EXIT_OK;
     }
     if (arg_eq(c, L"version") || arg_eq(c, L"--version")) {
-        print(L"sniplite " SNIPLITE_VERSION L"\n", false);
+        print(L"snipgo " SNIPGO_VERSION L"\n", false);
         return EXIT_OK;
     }
     bool json = has_opt(ac, av, L"--json");

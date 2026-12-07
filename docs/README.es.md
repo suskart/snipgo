@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../pics/icon.png" width="96" alt="icono de sniplite">
+<img src="../pics/icon.png" width="96" alt="icono de snipgo">
 
-# sniplite
+# snipgo
 
 **Una herramienta diminuta y rápida para capturar la pantalla y fijar imágenes, con el núcleo escrito en ensamblador**
 
@@ -41,10 +41,10 @@
 
 Descarga el instalador más reciente en [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
 
-La versión portátil estándar es `sniplite_<versión>_portable_x64.exe`. Para reconocer texto sin conexión, ejecuta `sniplite_<versión>_portable_with_OCR_x64.exe` desde una carpeta con permiso de escritura. Al reconocer texto por primera vez, el programa crea allí la carpeta `ocr/`. También puedes extraer el contenido del EXE con 7-Zip y ejecutar el archivo `sniplite.exe` que contiene.
+La versión portátil estándar es `snipgo_<versión>_portable_x64.exe`. Para reconocer texto sin conexión, ejecuta `snipgo_<versión>_portable_with_OCR_x64.exe` desde una carpeta con permiso de escritura. Al reconocer texto por primera vez, el programa crea allí la carpeta `ocr/`. También puedes extraer el contenido del EXE con 7-Zip y ejecutar el archivo `snipgo.exe` que contiene.
 
 > [!TIP]
-> El icono está en el extremo derecho de la barra de tareas; si no lo ves, haz clic en la flecha pequeña. Para tenerlo siempre a la vista, busca «Otros iconos de la bandeja del sistema» en la configuración de Windows y activa sniplite.
+> El icono está en el extremo derecho de la barra de tareas; si no lo ves, haz clic en la flecha pequeña. Para tenerlo siempre a la vista, busca «Otros iconos de la bandeja del sistema» en la configuración de Windows y activa snipgo.
 
 ## Atajos predeterminados
 
@@ -76,7 +76,7 @@ La versión portátil estándar es `sniplite_<versión>_portable_x64.exe`. Para 
 
 Los tres puntos seleccionan tamaños predefinidos. El deslizador a la derecha y la rueda ajustan el tamaño en píxeles. En el editor, usa Ctrl + rueda sobre la imagen.
 
-Un clic en la etiqueta de tamaño sobre una selección abre la misma ventana: posición y tamaño en píxeles, como los toma `sniplite capture --rect`, y tamaños predefinidos como 1920 × 1080.
+Un clic en la etiqueta de tamaño sobre una selección abre la misma ventana: posición y tamaño en píxeles, como los toma `snipgo capture --rect`, y tamaños predefinidos como 1920 × 1080.
 
 Sin ninguna herramienta elegida, todo lo dibujado sobre una captura se puede arrastrar a otro sitio; con la herramienta Texto, un clic en un texto lo edita y arrastrarlo lo mueve.
 
@@ -84,7 +84,7 @@ Mientras escribes un texto, las flechas, Inicio, Fin y un clic mueven el cursor;
 
 Cuando una imagen fijada tenga el foco, pulsa Espacio o elige **Editar imagen** en el menú del botón derecho. Intro aplica los cambios a la imagen fijada y copia el resultado. Ctrl+T solo aplica los cambios a la imagen fijada. Durante una captura, Ctrl+T fija la selección directamente y conserva el portapapeles. Fuera de una captura, F3 fija el contenido actual del portapapeles.
 
-«Capturar y copiar» no tiene tecla hasta que le pongas una en la pestaña Atajos de los ajustes: con ella, la selección se copia en cuanto sueltas el ratón, sin pasar por la barra de herramientas. El cuentagotas tampoco tiene tecla hasta que le pongas una allí; también está en el menú de la bandeja, y `sniplite pick` lo abre. Un clic copia el color bajo el cursor como #RRGGBB, Mayús cambia a R, G, B, y Esc o un clic derecho lo cierra.
+«Capturar y copiar» no tiene tecla hasta que le pongas una en la pestaña Atajos de los ajustes: con ella, la selección se copia en cuanto sueltas el ratón, sin pasar por la barra de herramientas. El cuentagotas tampoco tiene tecla hasta que le pongas una allí; también está en el menú de la bandeja, y `snipgo pick` lo abre. Un clic copia el color bajo el cursor como #RRGGBB, Mayús cambia a R, G, B, y Esc o un clic derecho lo cierra.
 
 Para incluir los controles que expone Windows UI Automation al seleccionar una zona, elige **Ventanas y elementos de interfaz** en **Ajustes → Captura → Detección**. Sitúa el puntero sobre el elemento y recorre las zonas detectadas con la rueda.
 
@@ -102,7 +102,7 @@ Las partes que deben ser rápidas (captura, composición, dibujo y la pantalla d
 
 | Programa | Descarga | Memoria en reposo | Del atajo a listo |
 | --- | --- | --- | --- |
-| **sniplite** | 0,4 MB | 11 MB | 12 ms |
+| **snipgo** | 0,4 MB | 11 MB | 12 ms |
 | Snipaste 2.11.3 | 19 MB | 50 MB | 121 ms |
 | PixPin 3.6.6 | 66 MB | 31 MB | 142 ms |
 | Greenshot 1.3.328 | 4 MB | 16 MB | 252 ms |
@@ -117,11 +117,11 @@ Selecciona una zona y elige **Reconocer texto**, o pulsa Ctrl+O: el texto aparec
 
 **¿Cómo cojo un color?**
 
-Abre el cuentagotas desde el menú de la bandeja o ejecuta `sniplite pick`. Su atajo viene sin asignar. Para usar F2, asígnalo en **Ajustes → Atajos**. Haz clic para copiar el color y seguir eligiendo. Mayús alterna entre `#RRGGBB` y `R, G, B`. Esc o el clic derecho lo cierran. Durante una captura, C copia el color bajo el cursor. Los atajos del editor se pueden cambiar en los ajustes de atajos de teclado.
+Abre el cuentagotas desde el menú de la bandeja o ejecuta `snipgo pick`. Su atajo viene sin asignar. Para usar F2, asígnalo en **Ajustes → Atajos**. Haz clic para copiar el color y seguir eligiendo. Mayús alterna entre `#RRGGBB` y `R, G, B`. Esc o el clic derecho lo cierran. Durante una captura, C copia el color bajo el cursor. Los atajos del editor se pueden cambiar en los ajustes de atajos de teclado.
 
 **¿Cómo hago una captura larga?**
 
-Selecciona la zona y pulsa Ctrl+L: sniplite desplaza la página y la va uniendo. Haz clic en el texto de estado de la barra para pausar o continuar, o desplázala tú mismo. Una franja junto a la zona muestra el resultado. Enter copia y Esc cancela; también puedes guardarla, fijarla o leer su texto.
+Selecciona la zona y pulsa Ctrl+L: snipgo desplaza la página y la va uniendo. Haz clic en el texto de estado de la barra para pausar o continuar, o desplázala tú mismo. Una franja junto a la zona muestra el resultado. Enter copia y Esc cancela; también puedes guardarla, fijarla o leer su texto.
 
 Haz clic en el lápiz de la barra de captura larga para editar la imagen unida. Usa la rueda para mover la vista en vertical y mantén Mayús para moverla en horizontal. Al mover la vista, las anotaciones se integran en la copia de trabajo. Deshacer se aplica a la vista actual. Al guardar se conservan las dimensiones de la imagen completa.
 
@@ -133,11 +133,11 @@ Selecciona la zona y pulsa Ctrl+Shift+R: aparece una barra pequeña con el tiemp
 
 **¿Dónde se guardan las capturas?**
 
-Ctrl+S abre el cuadro de diálogo de guardar en la última carpeta que usaste; la primera vez, o si esa carpeta ya no existe, en la carpeta de guardado predeterminada si la cambiaste, y si no, en Imágenes. Las capturas rápidas (Shift+F1) van directamente a la carpeta de guardado predeterminada: el escritorio, mientras no la cambies en la pestaña Captura de los ajustes. Marca allí «Guardar también cada captura en un archivo» y cada captura que copies o fijes se guarda también en esa carpeta. En «Formato del nombre», en la misma pestaña, eliges cómo se llaman los archivos, entre unos cuantos formatos de fecha y hora. Si marcas debajo «Empezar el nombre del archivo con:», cada nombre empieza por el programa cuya ventana capturaste, como `Obsidian_sniplite_2026-12-03_10-15-00.png`, o por el título de esa ventana, según lo que elijas en la lista de debajo.
+Ctrl+S abre el cuadro de diálogo de guardar en la última carpeta que usaste; la primera vez, o si esa carpeta ya no existe, en la carpeta de guardado predeterminada si la cambiaste, y si no, en Imágenes. Las capturas rápidas (Shift+F1) van directamente a la carpeta de guardado predeterminada: el escritorio, mientras no la cambies en la pestaña Captura de los ajustes. Marca allí «Guardar también cada captura en un archivo» y cada captura que copies o fijes se guarda también en esa carpeta. En «Formato del nombre», en la misma pestaña, eliges cómo se llaman los archivos, entre unos cuantos formatos de fecha y hora. Si marcas debajo «Empezar el nombre del archivo con:», cada nombre empieza por el programa cuya ventana capturaste, como `Obsidian_snipgo_2026-12-03_10-15-00.png`, o por el título de esa ventana, según lo que elijas en la lista de debajo.
 
 **¿Y si los atajos molestan en un juego?**
 
-En la pestaña Atajos de los ajustes, marca «Ceder los atajos en pantalla completa (juegos, etc.)»: mientras un programa que ocupa toda la pantalla está en primer plano, sniplite libera sus atajos y las teclas le llegan a ese programa; los recupera cuando cambias a otra cosa. Los programas que no se ejecutan a pantalla completa se pueden añadir en «Ceder los atajos a»: haz clic en «Gestionar» y luego en «Nuevo» para escribir un nombre de archivo como `game.exe`, o en «Examinar» para elegir el programa. O elige «Desactivar atajos» en el menú de la bandeja: se liberan todos los atajos hasta que vuelvas a elegirlo.
+En la pestaña Atajos de los ajustes, marca «Ceder los atajos en pantalla completa (juegos, etc.)»: mientras un programa que ocupa toda la pantalla está en primer plano, snipgo libera sus atajos y las teclas le llegan a ese programa; los recupera cuando cambias a otra cosa. Los programas que no se ejecutan a pantalla completa se pueden añadir en «Ceder los atajos a»: haz clic en «Gestionar» y luego en «Nuevo» para escribir un nombre de archivo como `game.exe`, o en «Examinar» para elegir el programa. O elige «Desactivar atajos» en el menú de la bandeja: se liberan todos los atajos hasta que vuelvas a elegirlo.
 
 **¿Cuánta memoria usa?**
 
@@ -145,7 +145,7 @@ Unos 50 MB casi siempre, la mayor parte ocupada por el controlador gráfico, y u
 
 **¿Puede abrirse directamente en una captura y cerrarse después?**
 
-Marca «Capturar al abrir y luego salir» en la página General de los ajustes. Así, abrir sniplite inicia una captura al momento, y se cierra al terminarla (y cerrar sus imágenes fijadas). Iniciado con Windows, sigue en la bandeja; mantén Mayús al abrirlo para los ajustes. En la línea de comandos, `sniplite capture --once` hace lo mismo.
+Marca «Capturar al abrir y luego salir» en la página General de los ajustes. Así, abrir snipgo inicia una captura al momento, y se cierra al terminarla (y cerrar sus imágenes fijadas). Iniciado con Windows, sigue en la bandeja; mantén Mayús al abrirlo para los ajustes. En la línea de comandos, `snipgo capture --once` hace lo mismo.
 
 **¿Qué deja en mi equipo?**
 
@@ -153,19 +153,19 @@ No necesita permisos de administrador ni toca el registro. Al cambiar un ajuste,
 
 **¿Cómo cambio el idioma?**
 
-sniplite sigue el idioma de Windows. Para usar otro, abre los ajustes desde el icono de la bandeja y elígelo en Idioma.
+snipgo sigue el idioma de Windows. Para usar otro, abre los ajustes desde el icono de la bandeja y elígelo en Idioma.
 
 **¿Cómo se actualiza?**
 
-Una vez al día, sniplite pregunta a GitHub si hay una versión más reciente. Si la hay, aparece un aviso abajo a la derecha que abre la página de actualización. La actualización usa el instalador de la versión oficial en GitHub. También puedes descargarlo desde Releases. Solo se comprueba el número de versión y no se envía nada; puedes desactivarlo en los ajustes. Las versiones portables no buscan actualizaciones: descarga la nueva en [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
+Una vez al día, snipgo pregunta a GitHub si hay una versión más reciente. Si la hay, aparece un aviso abajo a la derecha que abre la página de actualización. La actualización usa el instalador de la versión oficial en GitHub. También puedes descargarlo desde Releases. Solo se comprueba el número de versión y no se envía nada; puedes desactivarlo en los ajustes. Las versiones portables no buscan actualizaciones: descarga la nueva en [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
 
 **¿Cómo se desinstala?**
 
-Haz clic en «Desinstalar sniplite» en la carpeta sniplite del menú Inicio. Se eliminan el programa, sus ajustes y sus accesos directos.
+Haz clic en «Desinstalar snipgo» en la carpeta snipgo del menú Inicio. Se eliminan el programa, sus ajustes y sus accesos directos.
 
 **¿Tiene línea de comandos?**
 
-Sí. Ejecuta `sniplite help` para ver los comandos.
+Sí. Ejecuta `snipgo help` para ver los comandos.
 
 ## Ajustes
 
@@ -181,7 +181,7 @@ Instala [w64devkit](https://github.com/skeeto/w64devkit) (u otro MinGW-w64), añ
 
 ## Software libre de terceros
 
-sniplite en sí solo usa las bibliotecas del sistema de Windows. El módulo opcional de reconocimiento de texto es obra de otros y se distribuye sin cambios, con sus licencias o enlaces a ellas (en la carpeta `ocr` del módulo y en la [página del módulo](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)):
+snipgo en sí solo usa las bibliotecas del sistema de Windows. El módulo opcional de reconocimiento de texto es obra de otros y se distribuye sin cambios, con sus licencias o enlaces a ellas (en la carpeta `ocr` del módulo y en la [página del módulo](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)):
 
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.26.0, Copyright (c) Microsoft Corporation, licencia MIT
 - El runtime de [Microsoft Visual C++](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) 14.51.36247 que ONNX Runtime necesita (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`), Copyright (c) Microsoft Corporation, no es de código abierto: se redistribuye según los [términos de licencia](https://visualstudio.microsoft.com/license-terms/) de Microsoft

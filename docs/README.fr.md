@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../pics/icon.png" width="96" alt="icône de sniplite">
+<img src="../pics/icon.png" width="96" alt="icône de snipgo">
 
-# sniplite
+# snipgo
 
 **Un outil de capture d'écran et d'épinglage minuscule et rapide, dont le cœur est écrit en assembleur**
 
@@ -41,10 +41,10 @@
 
 Récupérez le dernier installeur dans [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
 
-La version portable standard est `sniplite_<version>_portable_x64.exe`. Pour la reconnaissance de texte hors ligne, lancez `sniplite_<version>_portable_with_OCR_x64.exe` depuis un dossier où vous pouvez écrire. À la première reconnaissance, le programme y crée le dossier `ocr/`. Vous pouvez aussi extraire cet EXE avec 7-Zip et lancer le fichier `sniplite.exe` qu’il contient.
+La version portable standard est `snipgo_<version>_portable_x64.exe`. Pour la reconnaissance de texte hors ligne, lancez `snipgo_<version>_portable_with_OCR_x64.exe` depuis un dossier où vous pouvez écrire. À la première reconnaissance, le programme y crée le dossier `ocr/`. Vous pouvez aussi extraire cet EXE avec 7-Zip et lancer le fichier `snipgo.exe` qu’il contient.
 
 > [!TIP]
-> L'icône se trouve à droite de la barre des tâches ; si vous ne la voyez pas, cliquez sur la petite flèche. Pour la garder visible, cherchez « Autres icônes de la barre d'état système » dans les paramètres de Windows et activez sniplite.
+> L'icône se trouve à droite de la barre des tâches ; si vous ne la voyez pas, cliquez sur la petite flèche. Pour la garder visible, cherchez « Autres icônes de la barre d'état système » dans les paramètres de Windows et activez snipgo.
 
 ## Raccourcis par défaut
 
@@ -76,7 +76,7 @@ La version portable standard est `sniplite_<version>_portable_x64.exe`. Pour la 
 
 Les trois points sélectionnent des tailles prédéfinies. Le curseur à droite et la molette règlent la taille au pixel près. Dans l’éditeur, utilisez Ctrl + molette sur l’image.
 
-Un clic sur l'étiquette de taille au-dessus d'une sélection ouvre la même fenêtre : position et taille en pixels, comme les prend `sniplite capture --rect`, et des préréglages comme 1920 × 1080.
+Un clic sur l'étiquette de taille au-dessus d'une sélection ouvre la même fenêtre : position et taille en pixels, comme les prend `snipgo capture --rect`, et des préréglages comme 1920 × 1080.
 
 Sans outil choisi, tout ce qui est dessiné sur une capture se fait glisser ailleurs ; avec l'outil Texte, un clic sur un texte le modifie et un glisser le déplace.
 
@@ -84,7 +84,7 @@ Pendant la saisie d'un texte, les flèches, Début, Fin et un clic déplacent le
 
 Lorsque l’image épinglée a le focus, appuyez sur Espace ou choisissez **Modifier l’image** dans le menu contextuel. Entrée applique les modifications à l’image épinglée et copie le résultat. Ctrl+T applique les modifications à l’image seule. Pendant une capture, Ctrl+T l’épingle directement et préserve le presse-papiers. En dehors d’une capture, F3 épingle le contenu actuel du presse-papiers.
 
-« Capturer et copier » n'a pas de touche tant que vous ne lui en donnez pas une dans l'onglet Raccourcis des préférences : avec elle, la sélection est copiée dès que la souris la relâche, sans barre d'outils. La pipette n'a pas non plus de touche tant que vous ne lui en donnez pas une ; elle est aussi dans le menu de la zone de notification, et `sniplite pick` l'ouvre. Un clic copie la couleur sous le curseur en #RRGGBB, Maj bascule vers R, G, B, et Échap ou un clic droit la ferme.
+« Capturer et copier » n'a pas de touche tant que vous ne lui en donnez pas une dans l'onglet Raccourcis des préférences : avec elle, la sélection est copiée dès que la souris la relâche, sans barre d'outils. La pipette n'a pas non plus de touche tant que vous ne lui en donnez pas une ; elle est aussi dans le menu de la zone de notification, et `snipgo pick` l'ouvre. Un clic copie la couleur sous le curseur en #RRGGBB, Maj bascule vers R, G, B, et Échap ou un clic droit la ferme.
 
 Pour inclure les contrôles exposés via Windows UI Automation lors de la sélection d’une zone, choisissez **Fenêtres et éléments d'interface** dans **Préférences → Capture → Détection**. Survolez la cible et utilisez la molette pour parcourir les zones détectées.
 
@@ -102,7 +102,7 @@ Les parties qui doivent aller vite (capture, composition, dessin et écran de ca
 
 | Outil | Téléchargement | Mémoire au repos | Délai après le raccourci |
 | --- | --- | --- | --- |
-| **sniplite** | 0,4 Mo | 11 Mo | 12 ms |
+| **snipgo** | 0,4 Mo | 11 Mo | 12 ms |
 | Snipaste 2.11.3 | 19 Mo | 50 Mo | 121 ms |
 | PixPin 3.6.6 | 66 Mo | 31 Mo | 142 ms |
 | Greenshot 1.3.328 | 4 Mo | 16 Mo | 252 ms |
@@ -117,11 +117,11 @@ Sélectionnez une zone, puis choisissez **Reconnaître le texte** ou appuyez sur
 
 **Comment prélever une couleur ?**
 
-Ouvrez la pipette depuis le menu de la zone de notification ou lancez `sniplite pick`. Aucun raccourci ne lui est attribué par défaut. Pour utiliser F2, attribuez-le dans **Préférences → Raccourcis**. Cliquez pour copier la couleur et continuer. Maj bascule entre `#RRGGBB` et `R, G, B`. Échap ou un clic droit ferme la pipette. Pendant une capture, C copie la couleur sous le curseur. Les raccourcis de l’éditeur sont modifiables dans les préférences des raccourcis clavier.
+Ouvrez la pipette depuis le menu de la zone de notification ou lancez `snipgo pick`. Aucun raccourci ne lui est attribué par défaut. Pour utiliser F2, attribuez-le dans **Préférences → Raccourcis**. Cliquez pour copier la couleur et continuer. Maj bascule entre `#RRGGBB` et `R, G, B`. Échap ou un clic droit ferme la pipette. Pendant une capture, C copie la couleur sous le curseur. Les raccourcis de l’éditeur sont modifiables dans les préférences des raccourcis clavier.
 
 **Comment faire une capture défilante ?**
 
-Sélectionnez la zone et appuyez sur Ctrl+L : sniplite fait défiler la page et l'assemble au fur et à mesure. Cliquez sur le texte d'état de la barre pour suspendre ou reprendre, ou faites défiler vous-même. Une bande à côté de la zone montre le résultat. Enter copie et Esc annule ; vous pouvez aussi enregistrer, épingler ou lire le texte.
+Sélectionnez la zone et appuyez sur Ctrl+L : snipgo fait défiler la page et l'assemble au fur et à mesure. Cliquez sur le texte d'état de la barre pour suspendre ou reprendre, ou faites défiler vous-même. Une bande à côté de la zone montre le résultat. Enter copie et Esc annule ; vous pouvez aussi enregistrer, épingler ou lire le texte.
 
 Cliquez sur le crayon de la barre de capture défilante pour retoucher l'image assemblée. La molette déplace la vue verticalement. Maintenez Maj pour la déplacer horizontalement. Un déplacement fusionne les annotations avec la copie de travail, et l'annulation porte sur la vue actuelle. L'enregistrement conserve les dimensions de l'image entière.
 
@@ -133,11 +133,11 @@ Sélectionnez la zone et appuyez sur Ctrl+Shift+R : une petite barre apparaît a
 
 **Où sont enregistrées les captures ?**
 
-Ctrl+S ouvre la fenêtre d'enregistrement dans le dernier dossier utilisé ; la première fois, ou si ce dossier n'existe plus, dans le dossier d'enregistrement par défaut si vous l'avez changé, sinon dans Images. Les captures rapides (Shift+F1) vont directement dans le dossier d'enregistrement par défaut : le bureau, tant que vous ne le changez pas dans l'onglet Capture des préférences. Cochez-y « Enregistrer aussi chaque capture dans un fichier » : chaque capture copiée ou épinglée est alors aussi enregistrée dans ce dossier. Dans le même onglet, « Format du nom » permet de choisir comment les fichiers sont nommés, parmi quelques modèles avec la date et l'heure. Cochez en dessous « Commencer le nom du fichier par : » : chaque nom commence alors par le programme dont vous avez capturé la fenêtre, par exemple `Obsidian_sniplite_2026-12-03_10-15-00.png`, ou par le titre de cette fenêtre, selon le choix fait dans la liste juste en dessous.
+Ctrl+S ouvre la fenêtre d'enregistrement dans le dernier dossier utilisé ; la première fois, ou si ce dossier n'existe plus, dans le dossier d'enregistrement par défaut si vous l'avez changé, sinon dans Images. Les captures rapides (Shift+F1) vont directement dans le dossier d'enregistrement par défaut : le bureau, tant que vous ne le changez pas dans l'onglet Capture des préférences. Cochez-y « Enregistrer aussi chaque capture dans un fichier » : chaque capture copiée ou épinglée est alors aussi enregistrée dans ce dossier. Dans le même onglet, « Format du nom » permet de choisir comment les fichiers sont nommés, parmi quelques modèles avec la date et l'heure. Cochez en dessous « Commencer le nom du fichier par : » : chaque nom commence alors par le programme dont vous avez capturé la fenêtre, par exemple `Obsidian_snipgo_2026-12-03_10-15-00.png`, ou par le titre de cette fenêtre, selon le choix fait dans la liste juste en dessous.
 
 **Et si les raccourcis gênent un jeu ?**
 
-Dans l'onglet Raccourcis des préférences, cochez « Laisser les raccourcis aux applis plein écran (jeux…) » : tant qu'un programme qui occupe tout l'écran est au premier plan, sniplite libère ses raccourcis et les touches vont à ce programme ; il les reprend quand vous passez à autre chose. Les programmes qui ne tournent pas en plein écran peuvent être ajoutés sous « Laisser les raccourcis à » : cliquez sur « Gérer », puis sur « Nouveau » pour taper un nom de fichier comme `game.exe`, ou sur « Parcourir » pour choisir le programme. Vous pouvez aussi choisir « Désactiver les raccourcis » dans le menu de la zone de notification : tous les raccourcis sont libérés jusqu'à ce que vous le choisissiez de nouveau.
+Dans l'onglet Raccourcis des préférences, cochez « Laisser les raccourcis aux applis plein écran (jeux…) » : tant qu'un programme qui occupe tout l'écran est au premier plan, snipgo libère ses raccourcis et les touches vont à ce programme ; il les reprend quand vous passez à autre chose. Les programmes qui ne tournent pas en plein écran peuvent être ajoutés sous « Laisser les raccourcis à » : cliquez sur « Gérer », puis sur « Nouveau » pour taper un nom de fichier comme `game.exe`, ou sur « Parcourir » pour choisir le programme. Vous pouvez aussi choisir « Désactiver les raccourcis » dans le menu de la zone de notification : tous les raccourcis sont libérés jusqu'à ce que vous le choisissiez de nouveau.
 
 **Combien de mémoire utilise-t-il ?**
 
@@ -145,7 +145,7 @@ Environ 50 Mo la plupart du temps, presque entièrement pris par le pilote graph
 
 **Peut-il s'ouvrir directement sur une capture et se fermer ensuite ?**
 
-Cochez « Capturer à l'ouverture, puis quitter » sur la page Général des préférences. Ouvrir sniplite lance alors une capture, et il se ferme une fois celle-ci finie (et ses épingles fermées). Lancé au démarrage de Windows, il reste dans la zone de notification ; maintenez Maj en l'ouvrant pour les préférences. En ligne de commande, `sniplite capture --once` fait de même.
+Cochez « Capturer à l'ouverture, puis quitter » sur la page Général des préférences. Ouvrir snipgo lance alors une capture, et il se ferme une fois celle-ci finie (et ses épingles fermées). Lancé au démarrage de Windows, il reste dans la zone de notification ; maintenez Maj en l'ouvrant pour les préférences. En ligne de commande, `snipgo capture --once` fait de même.
 
 **Que laisse-t-il sur mon ordinateur ?**
 
@@ -153,19 +153,19 @@ Il ne demande pas de droits d'administrateur et ne touche pas au registre. Modif
 
 **Comment changer de langue ?**
 
-sniplite suit la langue de Windows. Pour en utiliser une autre, ouvrez les préférences depuis l'icône de la zone de notification et choisissez-la dans Langue.
+snipgo suit la langue de Windows. Pour en utiliser une autre, ouvrez les préférences depuis l'icône de la zone de notification et choisissez-la dans Langue.
 
 **Comment le mettre à jour ?**
 
-Une fois par jour, sniplite demande à GitHub s'il existe une version plus récente. Si oui, une notification apparaît en bas à droite, et ouvre la page de mise à jour. La mise à jour utilise l’installeur de la version officielle sur GitHub. Il est aussi disponible dans Releases. Seul le numéro de version est vérifié, rien n'est envoyé ; vous pouvez désactiver cela dans les préférences. Les versions portables ne recherchent pas les mises à jour : téléchargez la nouvelle depuis [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
+Une fois par jour, snipgo demande à GitHub s'il existe une version plus récente. Si oui, une notification apparaît en bas à droite, et ouvre la page de mise à jour. La mise à jour utilise l’installeur de la version officielle sur GitHub. Il est aussi disponible dans Releases. Seul le numéro de version est vérifié, rien n'est envoyé ; vous pouvez désactiver cela dans les préférences. Les versions portables ne recherchent pas les mises à jour : téléchargez la nouvelle depuis [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
 
 **Comment le désinstaller ?**
 
-Cliquez sur « Désinstaller sniplite » dans le dossier sniplite du menu Démarrer. Le programme, ses réglages et ses raccourcis sont supprimés.
+Cliquez sur « Désinstaller snipgo » dans le dossier snipgo du menu Démarrer. Le programme, ses réglages et ses raccourcis sont supprimés.
 
 **Y a-t-il une ligne de commande ?**
 
-Oui. Lancez `sniplite help` pour la découvrir.
+Oui. Lancez `snipgo help` pour la découvrir.
 
 ## Préférences
 
@@ -181,7 +181,7 @@ Installez [w64devkit](https://github.com/skeeto/w64devkit) (ou un autre MinGW-w6
 
 ## Logiciels libres tiers
 
-sniplite lui-même n'utilise que les bibliothèques système de Windows. Le module facultatif de reconnaissance de texte est le travail d'autres personnes, redistribué tel quel avec leurs licences ou des liens vers celles-ci (dans le dossier `ocr` du module et sur la [page du module](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)) :
+snipgo lui-même n'utilise que les bibliothèques système de Windows. Le module facultatif de reconnaissance de texte est le travail d'autres personnes, redistribué tel quel avec leurs licences ou des liens vers celles-ci (dans le dossier `ocr` du module et sur la [page du module](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)) :
 
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.26.0, Copyright (c) Microsoft Corporation, licence MIT
 - Le runtime [Microsoft Visual C++](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) 14.51.36247 dont ONNX Runtime a besoin (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`), Copyright (c) Microsoft Corporation, pas open source : redistribué selon les [conditions de licence](https://visualstudio.microsoft.com/license-terms/) de Microsoft

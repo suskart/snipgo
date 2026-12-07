@@ -1,7 +1,7 @@
 /* Update check: GitHub answers /releases/latest with a redirect to
  * /releases/tag/<newest tag>, so one request without following redirects gives
  * the newest version: no API, no JSON, no rate limit worries. The installer is
- * then at /releases/download/<tag>/sniplite_win_setup_amd64.exe.
+ * then at /releases/download/<tag>/snipgo_win_setup_amd64.exe.
  * WinHTTP is loaded on demand and uses the system proxy settings. */
 #include "update.h"
 #include <winhttp.h>
@@ -84,7 +84,7 @@ static bool http_get(Http *h, const WCHAR *host, const WCHAR *path, const WCHAR 
 {
     memset(h, 0, sizeof *h);
     *status = 0;
-    const WCHAR *ua = L"sniplite/" SNIPLITE_VERSION;
+    const WCHAR *ua = L"snipgo/" SNIPGO_VERSION;
     h->s = WH.open(ua, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!h->s) /* before Windows 8.1 */
         h->s = WH.open(ua, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
@@ -164,7 +164,7 @@ void update_check(UpdateResult *r)
                     memcpy(r->tag, t, (size_t)n * sizeof(WCHAR));
                     r->tag[n] = 0;
                     if (n > 0 && !tag_char_ok(t[n]))
-                        r->state = version_cmp(r->tag, SNIPLITE_VERSION) > 0 ? UPD_NEWER : UPD_LATEST;
+                        r->state = version_cmp(r->tag, SNIPGO_VERSION) > 0 ? UPD_NEWER : UPD_LATEST;
                 } else {
                     r->state = UPD_NONE; /* sent to /releases: nothing published yet */
                 }
@@ -318,7 +318,7 @@ bool update_installed_copy(void)
     WCHAR com[MAX_PATH + 16];
     if (!own_dir(com))
         return false;
-    lstrcatW(com, L"sniplite.com");
+    lstrcatW(com, L"snipgo.com");
     return GetFileAttributesW(com) != INVALID_FILE_ATTRIBUTES;
 }
 

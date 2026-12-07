@@ -5,7 +5,7 @@
  * they are; another language is unpacked once, when it is first chosen. Nothing here
  * needs a call before T() works: without lang_init the language is Chinese.
  *
- * The choice is `lang=` in sniplite.ini: missing or `auto` follows the Windows display
+ * The choice is `lang=` in snipgo.ini: missing or `auto` follows the Windows display
  * language, otherwise one of the codes of lang_code(). */
 #pragma once
 #include "common.h"
@@ -23,12 +23,12 @@ enum { LG_AUTO = -1, LG_ZH_CN, LG_ZH_TW, LG_EN, LG_JA, LG_KO, LG_FR, LG_DE, LG_E
 extern const WCHAR *const *g_tr; /* the texts of the language in use, by S_<name> */
 #define T(name) (g_tr[S_##name])
 
-void lang_init(const WCHAR *ini); /* NULL reads this program's active sniplite.ini */
+void lang_init(const WCHAR *ini); /* NULL reads this program's active snipgo.ini */
 void lang_choose(int lang);       /* LG_AUTO or a language; takes effect in this process */
 int lang_choice(void);            /* what was chosen: LG_AUTO or a language */
 int lang_system(void);            /* the language LG_AUTO stands for on this computer */
 const WCHAR *lang_name(int lang); /* in that language itself: "English", "日本語" */
-const WCHAR *lang_code(int lang); /* as written in sniplite.ini: "en", "ja", "zh-CN" */
+const WCHAR *lang_code(int lang); /* as written in snipgo.ini: "en", "ja", "zh-CN" */
 const WCHAR *lang_text(int lang, int s); /* text S_... in a language other than the one in use */
 
 #if !defined(CONSOLE) && !defined(SETUP)

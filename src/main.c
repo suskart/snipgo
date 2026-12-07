@@ -1,4 +1,4 @@
-/* sniplite.exe: the background process (hotkeys, tray icon, capture overlay, pins, IPC),
+/* snipgo.exe: the background process (hotkeys, tray icon, capture overlay, pins, IPC),
  * plus the internal helper modes (--save-dialog, --settings, --shortcuts,
  * --update-check, --ocr, --quick-save, --record, --record-test, --uninstall), each its own
  * short-lived process. */
@@ -438,7 +438,7 @@ static void status_text(Str *out)
         [HK_PIN] = S_ST_HK_PIN, [HK_TOGGLE] = S_ST_HK_TOGGLE, [HK_PICK] = S_ST_HK_PICK,
         [HK_RECORD] = S_ST_HK_RECORD, [HK_OCR] = S_ST_HK_OCR, [HK_OCRCOPY] = S_ST_HK_OCRCOPY,
         [HK_WINDOW] = S_H_WINDOW};
-    str_addf(out, T(ST_RUNNING), SNIPLITE_VERSION, GetCurrentProcessId());
+    str_addf(out, T(ST_RUNNING), SNIPGO_VERSION, GetCurrentProcessId());
     for (int id = 1; id < HK_COUNT; id++) {
         const Hotkey *k = &D.hk[id];
         add_label(out, g_tr[labels[id]]);
@@ -467,7 +467,7 @@ static void status_json(Str *out)
     static const WCHAR *keys[HK_COUNT] = {NULL,      L"capture",     L"copy",   L"quick", L"pin",
                                           L"toggle_pins", L"picker", L"record", L"ocr", L"ocr_copy", L"window"};
     str_addf(out, L"{\"running\":true,\"version\":\"%s\",\"pid\":%lu,\"backend\":\"%s\",\"capturing\":%s,\"pins\":%d,",
-             SNIPLITE_VERSION, GetCurrentProcessId(), shot_backend(), ov_active() ? L"true" : L"false", pin_count());
+             SNIPGO_VERSION, GetCurrentProcessId(), shot_backend(), ov_active() ? L"true" : L"false", pin_count());
     str_add(out, L"\"hotkeys\":{");
     for (int id = 1; id < HK_COUNT; id++)
         str_addf(out, L"%s\"%s\":{\"key\":\"%s\",\"ok\":%s}", id > 1 ? L"," : L"", keys[id], D.hk[id].text,
@@ -495,7 +495,7 @@ static void status_json(Str *out)
 static void tray_tip(WCHAR *tip, int cap)
 {
     WCHAR t[256];
-    lstrcpyW(t, L"sniplite");
+    lstrcpyW(t, L"snipgo");
     if (D.hk_disabled) {
         wsprintfW(t + lstrlenW(t), L"\n%s", T(M_DISABLE_HK));
     } else {
@@ -768,7 +768,7 @@ static DWORD WINAPI settings_wait(void *proc)
     return 0;
 }
 
-/* Start sniplite.exe with a helper switch (its own short-lived process). quiet: a
+/* Start snipgo.exe with a helper switch (its own short-lived process). quiet: a
  * background job, so no busy cursor while it starts. */
 static bool run_helper(const WCHAR *args, bool quiet)
 {
@@ -836,7 +836,7 @@ bool settings_open(const WCHAR *page)
     return true;
 }
 
-/* sniplite.ini again: the preferences window saves every change, the language too. */
+/* snipgo.ini again: the preferences window saves every change, the language too. */
 static void reload(void)
 {
     lang_init(NULL);
@@ -1028,7 +1028,7 @@ static int cmd_capture(int argc, WCHAR **argv, const WCHAR *cwd, HWND reply, Str
     return capture_now(sr, file ? path : NULL, folder, clip, pin, json, out);
 }
 
-/* sniplite opened by hand with the setting on: the capture of `capture`, unless one is on the screen */
+/* snipgo opened by hand with the setting on: the capture of `capture`, unless one is on the screen */
 static void open_capture(void)
 {
     WCHAR *argv[1] = {L"capture"};
@@ -1144,7 +1144,7 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, HWND reply, Str *ou
             update_notify(argv[1]);
         return EXIT_OK;
     }
-    if (arg_eq(c, L"_open")) { /* sniplite was opened by hand while it runs, with the setting on */
+    if (arg_eq(c, L"_open")) { /* snipgo was opened by hand while it runs, with the setting on */
         open_capture();
         return EXIT_OK;
     }
@@ -1153,7 +1153,7 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, HWND reply, Str *ou
         long_cancel();
         return EXIT_OK;
     }
-    /* sniplite was started while it runs (_again), or `settings`; `settings update`, `settings ocr`,
+    /* snipgo was started while it runs (_again), or `settings`; `settings update`, `settings ocr`,
      * `settings about`: on that tab */
     if (arg_eq(c, L"_again") || arg_eq(c, L"settings")) {
         static const WCHAR *pages[] = {L"general", L"capture", L"hotkeys", L"advanced", L"update",
@@ -1169,7 +1169,7 @@ static int cmd_run(int argc, WCHAR **argv, const WCHAR *cwd, HWND reply, Str *ou
         return EXIT_OK;
     }
     if (arg_eq(c, L"version") || arg_eq(c, L"--version")) {
-        str_addf(out, L"sniplite %s\n", SNIPLITE_VERSION);
+        str_addf(out, L"snipgo %s\n", SNIPGO_VERSION);
         return EXIT_OK;
     }
     str_addf(out, T(ERR_UNKNOWN_CMD), c);
@@ -1227,7 +1227,7 @@ static void pin_clipboard(void)
 /* The file name of the program whose window the user saw at that point of the screen (path: MAX_PATH characters);
  * NULL for the desktop, the taskbar, or none. With title (MAX_PATH characters), that window's title instead, unless
  * nothing of it would be left in a file's name. What cannot be seen there (hidden, cloaked, click-through or wholly
- * transparent windows) is looked through, and so is sniplite's own: a pin lies where its selection was, a capture
+ * transparent windows) is looked through, and so is snipgo's own: a pin lies where its selection was, a capture
  * that has just ended may still be there. A Store app is a window of ApplicationFrameHost.exe with the app's own
  * window inside; its title is the frame's. Asked only when a file is named, so a capture never waits for it. */
 static const WCHAR *app_at(POINT at, WCHAR *path, WCHAR *title)
@@ -1350,7 +1350,7 @@ void save_dialog_file(int argc, WCHAR **argv, WCHAR *file)
         n = lstrlenW(file);
     if (n && file[n - 1] != L'\\')
         file[n++] = L'\\';
-    lstrcpynW(file + n, argc > 2 ? argv[2] : L"sniplite.png", 2 * MAX_PATH - n);
+    lstrcpynW(file + n, argc > 2 ? argv[2] : L"snipgo.png", 2 * MAX_PATH - n);
 }
 
 /* ---- the quick capture: the screen the mouse is on, into a file, at once and without a window ---- */
@@ -1398,7 +1398,7 @@ static void quick_close(HANDLE give[2])
             CloseHandle(give[i]);
 }
 
-/* sniplite.exe --quick-save <mapping>,<event>, with those two handles inherited and no
+/* snipgo.exe --quick-save <mapping>,<event>, with those two handles inherited and no
  * other. A thread: it takes some milliseconds, and the pixels are copied meanwhile. */
 static DWORD WINAPI quick_helper(void *give)
 {
@@ -3027,7 +3027,7 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli, in
             if (SetCurrentDirectoryW(exe_dir)) {
                 /* left by an update that had to move running files aside */
                 WIN32_FIND_DATAW fd;
-                HANDLE fh = FindFirstFileW(L"sniplite.*.old", &fd);
+                HANDLE fh = FindFirstFileW(L"snipgo.*.old", &fd);
                 if (fh != INVALID_HANDLE_VALUE) {
                     do
                         if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && old_install_image(fd.cFileName))
@@ -3045,7 +3045,7 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli, in
     wc.lpszClassName = DAEMON_CLASS;
     if (!RegisterClassW(&wc))
         return EXIT_FAIL;
-    D.hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, DAEMON_CLASS, L"sniplite", WS_POPUP, 0, 0, 0, 0, NULL, NULL, inst, NULL);
+    D.hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, DAEMON_CLASS, L"snipgo", WS_POPUP, 0, 0, 0, 0, NULL, NULL, inst, NULL);
     if (!D.hwnd)
         return EXIT_FAIL;
     /* Keep the default UIPI filter. Commands execute with this process's rights. */
@@ -3055,7 +3055,7 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli, in
     if (!ov_init(inst, D.hwnd) || !pin_init(inst, D.hwnd))
         return EXIT_FAIL;
 
-    /* Settings: defaults, then sniplite.ini, then command-line start options
+    /* Settings: defaults, then snipgo.ini, then command-line start options
      * (lenient here: invalid ones are reported by the CLI's own start call). */
     bool start = argc == 0 || arg_eq(argv[0], L"start") || argv[0][0] == L'-';
     StartOpts so = {0};
@@ -3084,21 +3084,21 @@ static int daemon_main(HINSTANCE inst, int argc, WCHAR **argv, bool from_cli, in
         str_add(&msg, T(HK_WARN_1));
         status_text(&msg);
         str_add(&msg, T(HK_WARN_2));
-        MessageBoxW(NULL, msg.p, L"sniplite", MB_OK | MB_ICONWARNING);
+        MessageBoxW(NULL, msg.p, L"snipgo", MB_OK | MB_ICONWARNING);
         str_free(&msg);
     }
     if (open == 1)
         open_capture();
     else if (open == 2)
         settings_open(NULL);
-    if (!start) { /* e.g. `sniplite.exe capture` or `sniplite.exe pin a.png` */
+    if (!start) { /* e.g. `snipgo.exe capture` or `snipgo.exe pin a.png` */
         Str out = {0};
         int code = cmd_run(argc, argv, cwd, NULL, &out);
         if (code && out.n && !from_cli)
-            MessageBoxW(NULL, out.p, L"sniplite", MB_OK | MB_ICONWARNING);
+            MessageBoxW(NULL, out.p, L"snipgo", MB_OK | MB_ICONWARNING);
         str_free(&out);
     }
-    if (!from_cli) /* sniplite.com's command is on its way */
+    if (!from_cli) /* snipgo.com's command is on its way */
         once_check();
 
     MSG msg;
@@ -3158,7 +3158,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
         }
     }
     /* Opened by hand, without arguments, while the settings say so (not by the Startup folder's shortcut, which
-     * keeps it in the tray), or with --once alone: a capture right away, by the sniplite that runs or by this one,
+     * keeps it in the tray), or with --once alone: a capture right away, by the snipgo that runs or by this one,
      * which then quits when it is done. Shift held: the preferences instead. */
     int open = 0;
     if (!ac && !from_cli) {
@@ -3184,7 +3184,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
         Str reply = {0};
         int code = ac ? ipc_call(d, ac, av, &reply) : ipc_call(d, 1, again, &reply);
         if (code != 0 && reply.n)
-            MessageBoxW(NULL, reply.p, L"sniplite", MB_OK | MB_ICONWARNING);
+            MessageBoxW(NULL, reply.p, L"snipgo", MB_OK | MB_ICONWARNING);
         str_free(&reply);
         return code < 0 ? EXIT_FAIL : code;
     }

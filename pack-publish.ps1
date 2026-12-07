@@ -39,12 +39,12 @@ function Plan([string]$Name, [string]$Ver, [string]$Format) {
     PlainDirectory $stageDir
     $previous = Join-Path $stageDir 'previous'
     if ($null -ne (Attributes $previous)) { PlainDirectory $previous }
-    $ocr = if ($Format -ceq 'SNIPLITE_PACK_1') { "sniplite_${Ver}_portable_with_OCR_x64.zip" }
-           else { "sniplite_${Ver}_portable_with_OCR_x64.exe" }
-    $files = @('sniplite_win_setup_amd64.exe', "sniplite_${Ver}_portable_x64.exe",
-        $ocr, 'sniplite_ocr.zip', 'sniplite_ocr_runtime.zip')
+    $ocr = if ($Format -ceq 'SNIPGO_PACK_1') { "snipgo_${Ver}_portable_with_OCR_x64.zip" }
+           else { "snipgo_${Ver}_portable_with_OCR_x64.exe" }
+    $files = @('snipgo_win_setup_amd64.exe', "snipgo_${Ver}_portable_x64.exe",
+        $ocr, 'snipgo_ocr.zip', 'snipgo_ocr_runtime.zip')
     foreach ($file in $files) {
-        $parent = if ($file -eq 'sniplite_ocr.zip' -or $file -eq 'sniplite_ocr_runtime.zip') { $build } else { $dist }
+        $parent = if ($file -eq 'snipgo_ocr.zip' -or $file -eq 'snipgo_ocr_runtime.zip') { $build } else { $dist }
         [pscustomobject]@{
             New = Join-Path $stageDir $file
             Old = Join-Path $previous $file
@@ -68,11 +68,11 @@ function HashFile([string]$Path) {
 function ReadJournal {
     $lines = [IO.File]::ReadAllLines($journal)
     # The first writer used a literal backslash and n between records.
-    if ($lines.Length -eq 1 -and $lines[0].StartsWith('SNIPLITE_PACK_1\n')) {
+    if ($lines.Length -eq 1 -and $lines[0].StartsWith('SNIPGO_PACK_1\n')) {
         $lines = $lines[0] -split '\\n'
     }
-    if (-not (($lines.Length -eq 8 -and $lines[0] -ceq 'SNIPLITE_PACK_1') -or
-              ($lines.Length -eq 8 -and $lines[0] -ceq 'SNIPLITE_PACK_2'))) {
+    if (-not (($lines.Length -eq 8 -and $lines[0] -ceq 'SNIPGO_PACK_1') -or
+              ($lines.Length -eq 8 -and $lines[0] -ceq 'SNIPGO_PACK_2'))) {
         throw 'Unknown package journal format.'
     }
     $entries = @(
@@ -143,7 +143,7 @@ try {
         Restore (ReadJournal)
     }
 
-    $format = 'SNIPLITE_PACK_2'
+    $format = 'SNIPGO_PACK_2'
     $plan = @(Plan $Stage $Version $format)
     $stageDir = Join-Path $build $Stage
     if ([IO.Directory]::GetFileSystemEntries($stageDir).Length -ne $plan.Count) {

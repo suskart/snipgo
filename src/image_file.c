@@ -34,7 +34,7 @@ static bool encode_temp(const WCHAR *path, const uint32_t *px, int stride, int w
     static volatile LONG serial;
     for (int i = 0; i < 8; ++i) {
         DWORD number = (DWORD)InterlockedIncrement(&serial);
-        wsprintfW(leaf, L"~sniplite-%08lx-%08lx.tmp", GetCurrentProcessId(), number);
+        wsprintfW(leaf, L"~snipgo-%08lx-%08lx.tmp", GetCurrentProcessId(), number);
         HANDLE f = CreateFileW(temporary, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
         if (f == INVALID_HANDLE_VALUE) {
             DWORD error = GetLastError();

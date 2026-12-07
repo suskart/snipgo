@@ -1,5 +1,5 @@
 @echo off
-rem One click: bring the newest official sniplite release into this tree and
+rem One click: bring the newest official snipgo release into this tree and
 rem merge it with the local changes (text wrapping, number captions, the run
 rem and pack scripts). A backup branch is made first, and the local changes
 rem are exported to patches\my-changes.patch so they exist as a readable file.
@@ -70,12 +70,12 @@ if not exist patches mkdir patches
 git diff %NEW% HEAD > "patches\my-changes.patch"
 
 echo [6/6] building...
-rem a running sniplite keeps build\sniplite.exe open: close it first
-taskkill /IM sniplite.exe /F >nul 2>nul
+rem a running snipgo keeps build\snipgo.exe open: close it first
+taskkill /IM snipgo.exe /F >nul 2>nul
 call build.bat
 if errorlevel 1 (
   echo [error] the merge is in, but the build failed. See the messages above.
-  echo [hint] if it says "Permission denied" on build\sniplite.exe, a sniplite
+  echo [hint] if it says "Permission denied" on build\snipgo.exe, a snipgo
   echo        started as administrator is still open: exit it from its tray
   echo        icon, then run this script again.
   pause

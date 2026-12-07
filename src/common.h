@@ -1,4 +1,4 @@
-/* sniplite - lightweight screenshot tool. Shared declarations. */
+/* snipgo - lightweight screenshot tool. Shared declarations. */
 #pragma once
 
 #ifndef UNICODE
@@ -21,13 +21,13 @@
 #include <stdbool.h>
 #include <string.h>
 
-#define SNIPLITE_VERSION L"0.7.2"
+#define SNIPGO_VERSION L"0.7.2"
 
 #ifndef DAEMON_CLASS
-#define DAEMON_CLASS L"sniplite.daemon"
+#define DAEMON_CLASS L"snipgo.daemon"
 #endif
 #ifndef DAEMON_MUTEX
-#define DAEMON_MUTEX L"Local\\sniplite.daemon"
+#define DAEMON_MUTEX L"Local\\snipgo.daemon"
 #endif
 
 /* IPC over WM_COPYDATA. Request payload: cwd, then argv, separated by IPC_SEP. */
@@ -98,10 +98,10 @@ bool spawn_inheriting(const WCHAR *exe, WCHAR *cmd, const STARTUPINFOW *si, cons
                       PROCESS_INFORMATION *pi); /* util.c */
 void str_free(Str *s);
 
-/* ---- ipc.c (client side, shared by sniplite.exe and sniplite.com) --------------- */
+/* ---- ipc.c (client side, shared by snipgo.exe and snipgo.com) --------------- */
 HWND ipc_find(void);
 HWND ipc_find_dialog(const WCHAR *mark); /* the open dialog carrying that mark (settings.h), or NULL */
-bool ipc_close(HWND w);                  /* tells a sniplite window to close, with what is in front; false: it cannot be told */
+bool ipc_close(HWND w);                  /* tells a snipgo window to close, with what is in front; false: it cannot be told */
 /* Run a command in the daemon. Returns its exit code, -1 if it could not be reached, -2 if it quit before an
  * answer that was pending (`capture --wait`) came. */
 int ipc_call(HWND daemon, int argc, WCHAR **argv, Str *reply);

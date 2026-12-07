@@ -36,7 +36,7 @@
 #include <dwmapi.h>
 #include <math.h>
 
-#define LONG_CLASS L"sniplite.long"
+#define LONG_CLASS L"snipgo.long"
 #define STRIPS 8
 #define MAX_ROWS 32000        /* of the long picture */
 #define MAX_PIXELS 40000000   /* and of its size: 160 MB */
@@ -890,7 +890,7 @@ static LRESULT CALLBACK long_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
 
 static HWND make(DWORD ex, int x, int y, int w, int h)
 {
-    HWND wnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | ex, LONG_CLASS, L"sniplite", WS_POPUP, x, y, w, h, NULL,
+    HWND wnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | ex, LONG_CLASS, L"snipgo", WS_POPUP, x, y, w, h, NULL,
                                NULL, GetModuleHandleW(NULL), NULL);
     if (wnd) {
         SetWindowDisplayAffinity(wnd, 0x11); /* WDA_EXCLUDEFROMCAPTURE: never part of what is read from the screen */
@@ -1048,7 +1048,7 @@ static void long_done(int button)
         if (done) {
             done = capture_saved(path, L.canvas, L.w, L.w, L.rows);
             if (!done) {
-                MessageBoxW(NULL, T(OV_SAVE_FAILED), L"sniplite", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+                MessageBoxW(NULL, T(OV_SAVE_FAILED), L"snipgo", MB_OK | MB_ICONWARNING | MB_TOPMOST);
                 if (!L.on || mine != begun)
                     return;
             }

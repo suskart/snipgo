@@ -1,4 +1,4 @@
-The text recognition module of sniplite
+The text recognition module of snipgo
 
 This folder holds software and models made by others, unchanged.
 
@@ -22,4 +22,4 @@ PP-OCRv6_det_tiny.onnx, PP-OCRv6_rec_tiny.onnx
     https://github.com/RapidAI/RapidOCR
     See LICENSE-PaddleOCR.txt for the text of the Apache License 2.0.
 
-sniplite itself is under the MIT License: https://github.com/MrTangLuyao/sniplite
+snipgo itself is under the MIT License: https://github.com/MrTangLuyao/sniplite

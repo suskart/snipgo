@@ -1,6 +1,6 @@
-/* `sniplite.exe --uninstall [/S]`: removes exactly what the installer and the app
+/* `snipgo.exe --uninstall [/S]`: removes exactly what the installer and the app
  * created, by name: the Start menu folder, the Startup shortcut, the program files
- * and sniplite.ini next to this exe. Never deletes anything recursively; the folder
+ * and snipgo.ini next to this exe. Never deletes anything recursively; the folder
  * itself is only removed when it is empty. The running exe is deleted by a small
  * hidden cmd.exe after this process exits. */
 #include "ocr.h"
@@ -44,12 +44,12 @@ static bool cleanup_self(const WCHAR *exe, const WCHAR *dir)
     /* Free the install destination before handing cleanup off. A new install
      * starting after this process leaves must never have its fresh exe deleted. */
     wsprintfW(moved, L"%s.%lu.old", exe, GetTickCount());
-    if (!SetEnvironmentVariableW(L"SNIPLITE_REMOVE_EXE", moved) || !SetEnvironmentVariableW(L"SNIPLITE_REMOVE_DIR", dir) ||
+    if (!SetEnvironmentVariableW(L"SNIPGO_REMOVE_EXE", moved) || !SetEnvironmentVariableW(L"SNIPGO_REMOVE_DIR", dir) ||
         !MoveFileExW(exe, moved, MOVEFILE_WRITE_THROUGH))
         return false;
     /* Paths are arguments expanded once from this process's environment. Keep
      * delayed expansion off so percent signs and exclamation marks stay literal. */
-    lstrcpyW(command, L"cmd.exe /d /v:off /c ping -n 3 127.0.0.1 >nul & del /f /q \"%SNIPLITE_REMOVE_EXE%\" & rmdir \"%SNIPLITE_REMOVE_DIR%\"");
+    lstrcpyW(command, L"cmd.exe /d /v:off /c ping -n 3 127.0.0.1 >nul & del /f /q \"%SNIPGO_REMOVE_EXE%\" & rmdir \"%SNIPGO_REMOVE_DIR%\"");
     STARTUPINFOW si = {sizeof si};
     PROCESS_INFORMATION pi;
     bool started = CreateProcessW(shell, command, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, sys, &si, &pi) != 0;
@@ -70,9 +70,9 @@ static bool wait_end(HANDLE p)
     return ended;
 }
 
-/* Close a sniplite window (and with it its process) and wait for the process to end,
+/* Close a snipgo window (and with it its process) and wait for the process to end,
  * so its exe is no longer in use. One that runs as administrator never gets WM_CLOSE
- * from here: its background process is sent the `quit` command of sniplite.com instead,
+ * from here: its background process is sent the `quit` command of snipgo.com instead,
  * which it lets in, and closes its helper windows itself. Such a helper's process is
  * returned, to be waited for after that. */
 static HANDLE close_wait(HWND w, const WCHAR *exe, bool daemon, bool *closed)
@@ -148,12 +148,12 @@ static bool uninstall_files(const WCHAR *dir, const WCHAR *exe)
         removed = ocr_remove();
     }
     ok &= removed;
-    static const WCHAR *files[] = {L"sniplite.com", L"sniplite.ini", L"sniplite.exe.new", L"sniplite.com.new",
-                                    L"sniplite.exe.rollback", L"sniplite.com.rollback", SETUP_TXN L".new"};
+    static const WCHAR *files[] = {L"snipgo.com", L"snipgo.ini", L"snipgo.exe.new", L"snipgo.com.new",
+                                    L"snipgo.exe.rollback", L"snipgo.com.rollback", SETUP_TXN L".new"};
     for (int i = 0; i < COUNTOF(files); i++)
         ok &= join(p, dir, files[i]) && remove_file(p);
-    WIN32_FIND_DATAW fd; /* sniplite.exe.old, sniplite.com.old, sniplite.exe.<n>.old */
-    HANDLE fh = join(q, dir, L"sniplite.*.old") ? FindFirstFileW(q, &fd) : INVALID_HANDLE_VALUE;
+    WIN32_FIND_DATAW fd; /* snipgo.exe.old, snipgo.com.old, snipgo.exe.<n>.old */
+    HANDLE fh = join(q, dir, L"snipgo.*.old") ? FindFirstFileW(q, &fd) : INVALID_HANDLE_VALUE;
     if (fh != INVALID_HANDLE_VALUE) {
         do
             if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && old_install_image(fd.cFileName))

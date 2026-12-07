@@ -170,7 +170,7 @@ void image_edit_done(int action, Img *visible)
         }
         bool saved = named && capture_saved(path, out.px, out.w, out.w, out.h);
         if (named && !saved)
-            MessageBoxW(NULL, T(OV_SAVE_FAILED), L"sniplite", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+            MessageBoxW(NULL, T(OV_SAVE_FAILED), L"snipgo", MB_OK | MB_ICONWARNING | MB_TOPMOST);
         img_destroy(&out);
         if (ov_active() && session == *(DWORD *)(O + OV_SESSION)) {
             if (saved)

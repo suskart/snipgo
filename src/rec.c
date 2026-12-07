@@ -126,7 +126,7 @@ typedef struct {
 static void rec_log(const WCHAR *stage, HRESULT hr)
 {
     WCHAR path[MAX_PATH];
-    DWORD n = GetEnvironmentVariableW(L"SNIPLITE_RECORD_LOG", path, COUNTOF(path));
+    DWORD n = GetEnvironmentVariableW(L"SNIPGO_RECORD_LOG", path, COUNTOF(path));
     if (!n || n >= COUNTOF(path))
         return;
     HANDLE f = CreateFileW(path, FILE_APPEND_DATA, FILE_SHARE_READ, NULL, OPEN_ALWAYS,
@@ -956,7 +956,7 @@ static double g_rec_paused_at, g_rec_paused_total;
 static HWND g_rec_edges[4];
 static bool g_rec_border = true;
 static RECT g_rec_bounds; /* immutable while the recording is running */
-#define REC_EDGE_CLASS L"sniplite.recording.edge"
+#define REC_EDGE_CLASS L"snipgo.recording.edge"
 
 static LRESULT CALLBACK rec_edge_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -1570,7 +1570,7 @@ int rec_main(int argc, WCHAR **argv)
     int code = 1;
     if (!g_rec_stop || !g_rec_pause || !g_rec_changed)
         goto done;
-    HWND hwnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, REC_CLASS, L"sniplite recording", WS_POPUP,
+    HWND hwnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, REC_CLASS, L"snipgo recording", WS_POPUP,
                                 wx, wy, g_rec_w, g_rec_h, NULL, NULL, wc.hInstance, NULL);
     if (!hwnd)
         goto done;

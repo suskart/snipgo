@@ -9,7 +9,7 @@
 #define UPDATE_HOST L"github.com"
 /* The installer: as build.bat makes it, and under this very name in every release.
  * Installed copies ask for it by name when they update, so it must not be renamed. */
-#define SETUP_FILE L"sniplite_win_setup_amd64.exe"
+#define SETUP_FILE L"snipgo_win_setup_amd64.exe"
 #define UPDATE_TAG_CAP 32
 
 typedef enum {
@@ -43,12 +43,12 @@ bool update_launch(const WCHAR *setup, PROCESS_INFORMATION *process);
 bool http_fetch(const WCHAR *host, const WCHAR *path, const WCHAR *headers, DWORD *status,
                 bool (*sink)(const void *data, DWORD n, void *ctx), void *ctx);
 
-/* An installed copy has sniplite.com beside sniplite.exe, in whatever folder was chosen:
- * the installer always writes both. The portable program is sniplite.exe by itself. */
+/* An installed copy has snipgo.com beside snipgo.exe, in whatever folder was chosen:
+ * the installer always writes both. The portable program is snipgo.exe by itself. */
 bool update_installed_copy(void);
 /* The command that has the downloaded installer replace this copy, where it is:
  * "<setup>" /update "/D=<this program's folder>" */
 void update_setup_cmd(Str *cmd, const WCHAR *setup);
 
-/* `sniplite.exe --update-check`: if a newer release exists, tell the background process. */
+/* `snipgo.exe --update-check`: if a newer release exists, tell the background process. */
 int update_check_main(void);

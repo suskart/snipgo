@@ -1,5 +1,5 @@
 @echo off
-rem Build sniplite: x86-64 assembly where speed matters (capture, composition, drawing,
+rem Build snipgo: x86-64 assembly where speed matters (capture, composition, drawing,
 rem the capture overlay, images: src\*.S, GNU as through gcc) and C for the rest
 rem (src\*.c). No C runtime: src\crt.c has the few library functions the C uses.
 rem Each program carries its texts in every language (src\lang.c, src\lang_text.h).
@@ -16,32 +16,32 @@ set LDFLAGS=-nostdlib -nostartfiles -e start -s -Wl,--gc-sections -Wl,--nxcompat
  -Wl,--high-entropy-va
 
 rem a release build names its own repo for the update check and writes elsewhere
-rem SNIPLITE_OUT: the exe's path (default build\sniplite.exe)
-rem SNIPLITE_UPDATE_REPO: "/owner/repo" the update check asks (default: official)
-if not defined SNIPLITE_OUT set "SNIPLITE_OUT=build\sniplite.exe"
+rem SNIPGO_OUT: the exe's path (default build\snipgo.exe)
+rem SNIPGO_UPDATE_REPO: "/owner/repo" the update check asks (default: official)
+if not defined SNIPGO_OUT set "SNIPGO_OUT=build\snipgo.exe"
 set "XCF="
-if defined SNIPLITE_UPDATE_REPO set XCF=-DUPDATE_REPO=L\"%SNIPLITE_UPDATE_REPO%\"
+if defined SNIPGO_UPDATE_REPO set XCF=-DUPDATE_REPO=L\"%SNIPGO_UPDATE_REPO%\"
 
 echo [1/4] compiling resources
-windres --input-format=rc -O coff -I res res\sniplite.rc build\sniplite.res || exit /b 1
-windres --input-format=rc -O coff -I res -DSNIPLITE_CLI res\sniplite.rc build\cli.res || exit /b 1
+windres --input-format=rc -O coff -I res res\snipgo.rc build\snipgo.res || exit /b 1
+windres --input-format=rc -O coff -I res -DSNIPGO_CLI res\snipgo.rc build\cli.res || exit /b 1
 
-echo [2/4] compiling sniplite.exe (this one takes a while)
-gcc %CF% %XCF% -Wl,--subsystem,windows -o %SNIPLITE_OUT% src\start.S src\main.c src\ov_base.S src\ov_edit.S ^
+echo [2/4] compiling snipgo.exe (this one takes a while)
+gcc %CF% %XCF% -Wl,--subsystem,windows -o %SNIPGO_OUT% src\start.S src\main.c src\ov_base.S src\ov_edit.S ^
  src\ov_paint.S src\ov_show.S src\ov_input.S src\present.S src\shot.S src\draw.S src\pin.c src\image.S src\image_file.c ^
  src\config.c src\ini.c src\settings.c src\ripple.c src\update.c src\uninstall.c src\util.c src\ipc.c src\lang.c src\crt.c ^
  src\ocr.c src\ocr_ui.c src\ocr_table.c src\ocr_get.c src\scroll.c src\snap.c src\rec.c src\hdr.c src\image_edit.c ^
- src\text_wrap.c build\sniplite.res ^
+ src\text_wrap.c build\snipgo.res ^
  %LDFLAGS% -lkernel32 -luser32 -lgdi32 -ldwmapi -limm32 -luuid -lgcc || exit /b 1
-echo [3/4] compiling sniplite.com
-gcc %CF% -DCONSOLE -Wl,--subsystem,console -o build\sniplite.com src\start.S src\cli.c src\update.c src\util.c ^
+echo [3/4] compiling snipgo.com
+gcc %CF% -DCONSOLE -Wl,--subsystem,console -o build\snipgo.com src\start.S src\cli.c src\update.c src\util.c ^
  src\ipc.c src\lang.c src\ini.c src\crt.c build\cli.res %LDFLAGS% -lkernel32 -luser32 -lgdi32 -lgcc || exit /b 1
 
 rem The installer carries both files above as resources, so it is built last.
 echo [4/4] compiling the installer
 windres --input-format=rc -O coff -I res -I build res\setup.rc build\setup.res || exit /b 1
-gcc %CF% -DSETUP -Wl,--subsystem,windows -o build\sniplite_win_setup_amd64.exe src\start.S src\setup.c ^
+gcc %CF% -DSETUP -Wl,--subsystem,windows -o build\snipgo_win_setup_amd64.exe src\start.S src\setup.c ^
  src\util.c src\lang.c src\ini.c src\crt.c build\setup.res %LDFLAGS% -lkernel32 -luser32 -lgdi32 -lole32 -lshell32 -ladvapi32 -luuid -lgcc ^
  || exit /b 1
 
-for %%f in (build\sniplite.exe build\sniplite.com build\sniplite_win_setup_amd64.exe) do echo %%~nxf  %%~zf bytes
+for %%f in (build\snipgo.exe build\snipgo.com build\snipgo_win_setup_amd64.exe) do echo %%~nxf  %%~zf bytes

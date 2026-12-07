@@ -22,10 +22,10 @@
 /* The published zip. Its size is known here: for the progress, and nothing else is taken.
  * A changed module is published under a new tag, with both sizes and the hashes below. */
 #define MODULE_TAG UPDATE_REPO L"/releases/download/ocr-2/"
-#define MODULE_PATH MODULE_TAG L"sniplite_ocr.zip"
+#define MODULE_PATH MODULE_TAG L"snipgo_ocr.zip"
 #define MODULE_BYTES 11985367u
 /* Beside it, the runtime files by themselves: for a module from before they came with it. */
-#define RUNTIME_PATH MODULE_TAG L"sniplite_ocr_runtime.zip"
+#define RUNTIME_PATH MODULE_TAG L"snipgo_ocr_runtime.zip"
 #define RUNTIME_BYTES 334232u
 #define RUNTIME_PARTS 4 /* the last of kParts */
 
@@ -69,7 +69,7 @@ static const WCHAR *file_name(int i)
 }
 
 #ifndef OCR_FILES_MUTEX
-#define OCR_FILES_MUTEX L"Local\\sniplite.ocr-files"
+#define OCR_FILES_MUTEX L"Local\\snipgo.ocr-files"
 #endif
 static HANDLE files_lock(void)
 {
@@ -584,11 +584,11 @@ int ocr_get(volatile LONG *cancel, void (*progress)(int percent, void *ctx), voi
 
 /* ---- carried by the program itself ----
  *
- * sniplite_<version>_portable_with_OCR_x64.exe is sniplite.exe with the zip put after it
+ * snipgo_<version>_portable_with_OCR_x64.exe is snipgo.exe with the zip put after it
  * (pack.bat: copy /b), so the module travels in the one file. The zip's last record says how
  * long its directory is and where that begins, counted from the zip's own start: so where the
  * zip begins in the program's file is known from the file's end. The first time text is to be
- * read, the folder is written beside the program. A sniplite.exe without the zip is not slowed
+ * read, the folder is written beside the program. A snipgo.exe without the zip is not slowed
  * by any of this: the last 22 bytes of the file are looked at once. */
 
 typedef struct {

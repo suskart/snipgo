@@ -1,18 +1,18 @@
 @echo off
 rem The three executables of a release, into build\dist. Run build.bat first.
 rem
-rem   sniplite_win_setup_amd64.exe                    the installer. Its name never changes: installed
+rem   snipgo_win_setup_amd64.exe                    the installer. Its name never changes: installed
 rem                                                   copies ask for it by name when they update
-rem   sniplite_<version>_portable_x64.exe             sniplite.exe by itself: nothing to install, it runs
+rem   snipgo_<version>_portable_x64.exe             snipgo.exe by itself: nothing to install, it runs
 rem                                                   from wherever it is put
-rem   sniplite_<version>_portable_with_OCR_x64.exe    runs directly, or extracts to sniplite.exe and ocr/
+rem   snipgo_<version>_portable_with_OCR_x64.exe    runs directly, or extracts to snipgo.exe and ocr/
 rem
 rem The module is zipped here, with the tar that comes with Windows, out of build\ocr: onnxruntime.dll,
 rem the two models, the four files of the Visual C++ runtime that DLL needs and the licenses of its
 rem parts, with res\ocr-notice.txt as NOTICE.txt.
 rem
-rem   build\sniplite_ocr.zip            the whole module: what Settings downloads
-rem   build\sniplite_ocr_runtime.zip    the runtime files and the notice: what completes a module from
+rem   build\snipgo_ocr.zip            the whole module: what Settings downloads
+rem   build\snipgo_ocr_runtime.zip    the runtime files and the notice: what completes a module from
 rem                                     before they came with it
 rem
 rem This project publishes both once, under a tag of their own, which src\ocr_get.c names with the
@@ -22,13 +22,13 @@ rem
 rem A changed module is published under a new tag, with its hashes in src\ocr_get.c.
 setlocal
 cd /d "%~dp0"
-if not exist build\sniplite.exe (echo build\sniplite.exe is missing: run build.bat first & exit /b 1)
-if not exist build\sniplite_win_setup_amd64.exe (echo the installer is missing: run build.bat first & exit /b 1)
+if not exist build\snipgo.exe (echo build\snipgo.exe is missing: run build.bat first & exit /b 1)
+if not exist build\snipgo_win_setup_amd64.exe (echo the installer is missing: run build.bat first & exit /b 1)
 set V=
-for /f "tokens=3" %%v in ('findstr /C:"#define SNIPLITE_VERSION" src\common.h') do set V=%%v
+for /f "tokens=3" %%v in ('findstr /C:"#define SNIPGO_VERSION" src\common.h') do set V=%%v
 set V=%V:L"=%
 set V=%V:"=%
-if not defined V (echo SNIPLITE_VERSION is missing in src\common.h & exit /b 1)
+if not defined V (echo SNIPGO_VERSION is missing in src\common.h & exit /b 1)
 set RUNTIME=ocr/vcruntime140.dll ocr/vcruntime140_1.dll ocr/msvcp140_1.dll ocr/msvcp140.dll
 set MODULE=ocr/PP-OCRv6_det_tiny.onnx ocr/PP-OCRv6_rec_tiny.onnx ocr/onnxruntime.dll %RUNTIME%
 set LICENSES=ocr/LICENSE-onnxruntime.txt ocr/LICENSE-PaddleOCR.txt ocr/ThirdPartyNotices-onnxruntime.txt
@@ -60,20 +60,20 @@ rem through more, the notice's lines end with CR LF whatever the checkout made o
 set STAGE_NAME=pack-%RANDOM%-%RANDOM%
 set STAGE=build\%STAGE_NAME%
 mkdir %STAGE% || exit /b 1
-set INSTALLER=sniplite_win_setup_amd64.exe
-set PORTABLE=sniplite_%V%_portable_x64.exe
-set OCR_EXE=sniplite_%V%_portable_with_OCR_x64.exe
+set INSTALLER=snipgo_win_setup_amd64.exe
+set PORTABLE=snipgo_%V%_portable_x64.exe
+set OCR_EXE=snipgo_%V%_portable_with_OCR_x64.exe
 set PAYLOAD=portable.zip
-set ZIP=sniplite_ocr.zip
-set RUNTIME_ZIP=sniplite_ocr_runtime.zip
+set ZIP=snipgo_ocr.zip
+set RUNTIME_ZIP=snipgo_ocr_runtime.zip
 "%TAR%" -a -c -f %STAGE%\%ZIP% -C build %MODULE% ocr/NOTICE.txt %LICENSES% || goto :fail
 "%TAR%" -a -c -f %STAGE%\%RUNTIME_ZIP% -C build %RUNTIME% ocr/NOTICE.txt || goto :fail
 call :sized %STAGE%\%ZIP% MODULE_BYTES || goto :fail
 call :sized %STAGE%\%RUNTIME_ZIP% RUNTIME_BYTES || goto :fail
 copy /y build\%INSTALLER% %STAGE%\%INSTALLER% >nul || goto :fail
-copy /y build\sniplite.exe %STAGE%\%PORTABLE% >nul || goto :fail
-"%TAR%" -a -c -f %STAGE%\%PAYLOAD% -C build sniplite.exe %MODULE% ocr/NOTICE.txt %LICENSES% || goto :fail
-copy /b /y build\sniplite.exe+%STAGE%\%PAYLOAD% %STAGE%\%OCR_EXE% >nul || goto :fail
+copy /y build\snipgo.exe %STAGE%\%PORTABLE% >nul || goto :fail
+"%TAR%" -a -c -f %STAGE%\%PAYLOAD% -C build snipgo.exe %MODULE% ocr/NOTICE.txt %LICENSES% || goto :fail
+copy /b /y build\snipgo.exe+%STAGE%\%PAYLOAD% %STAGE%\%OCR_EXE% >nul || goto :fail
 del /q %STAGE%\%PAYLOAD% || goto :fail
 
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command ^

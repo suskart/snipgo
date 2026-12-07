@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="pics/icon.png" width="96" alt="sniplite icon">
+<img src="pics/icon.png" width="96" alt="snipgo icon">
 
-# sniplite
+# snipgo
 
 **A tiny, fast screenshot and pin tool, with its core written in assembly**
 
@@ -41,10 +41,10 @@
 
 Get the latest installer from [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
 
-The standard portable is `sniplite_<version>_portable_x64.exe`. For offline text recognition, run `sniplite_<version>_portable_with_OCR_x64.exe` from a writable folder. It creates the `ocr/` folder on first use. You can also extract the EXE with 7-Zip and run the `sniplite.exe` inside.
+The standard portable is `snipgo_<version>_portable_x64.exe`. For offline text recognition, run `snipgo_<version>_portable_with_OCR_x64.exe` from a writable folder. It creates the `ocr/` folder on first use. You can also extract the EXE with 7-Zip and run the `snipgo.exe` inside.
 
 > [!TIP]
-> The icon is at the right end of the taskbar; click the small arrow there if you do not see it. To keep it in view, search Windows Settings for "Other system tray icons" and turn sniplite on.
+> The icon is at the right end of the taskbar; click the small arrow there if you do not see it. To keep it in view, search Windows Settings for "Other system tray icons" and turn snipgo on.
 
 ## Default shortcuts
 
@@ -76,7 +76,7 @@ The standard portable is `sniplite_<version>_portable_x64.exe`. For offline text
 
 The three dots select preset sizes. Drag the slider to their right or use the wheel for a custom pixel size. In the image editor, use Ctrl + wheel over the image.
 
-A click on the size label above a selection opens the same box: the position and size in pixels, as `sniplite capture --rect` takes them, and presets such as 1920 × 1080.
+A click on the size label above a selection opens the same box: the position and size in pixels, as `snipgo capture --rect` takes them, and presets such as 1920 × 1080.
 
 With no tool chosen, anything drawn on a capture can be dragged to another place; with the text tool, a click on a text types into it and a drag moves it.
 
@@ -84,7 +84,7 @@ While typing a text, the arrow keys, Home, End and a click move the caret; Shift
 
 With a pin focused, press Space or right-click and choose **Edit image**. Enter applies the changes to the pin and copies the result. Ctrl+T applies the changes to the pin only. Use Ctrl+T to pin a new capture directly and keep your clipboard. Outside a capture, F3 pins the current clipboard.
 
-Capture and copy has no key until you set one on the Hotkeys page of Settings: with it, a selection is copied as soon as the mouse lets go of it, with no tool bar in between. The color picker has no key either until you set one there; it is also in the tray menu, and `sniplite pick` opens it. A click copies the color under the cursor as #RRGGBB, Shift switches between that and R, G, B, and Esc or a right click closes it.
+Capture and copy has no key until you set one on the Hotkeys page of Settings: with it, a selection is copied as soon as the mouse lets go of it, with no tool bar in between. The color picker has no key either until you set one there; it is also in the tray menu, and `snipgo pick` opens it. A click copies the color under the cursor as #RRGGBB, Shift switches between that and R, G, B, and Esc or a right click closes it.
 
 To include controls exposed through Windows UI Automation when selecting an area, choose **Windows and UI elements** under **Settings → Capture → Detect**. Then hover over the target and use the wheel to cycle through the detected areas.
 
@@ -102,7 +102,7 @@ The parts that have to be fast (capture, composition, drawing and the capture ov
 
 | Tool | Download | Memory when idle | Hotkey to ready |
 | --- | --- | --- | --- |
-| **sniplite** | 0.4 MB | 11 MB | 12 ms |
+| **snipgo** | 0.4 MB | 11 MB | 12 ms |
 | Snipaste 2.11.3 | 19 MB | 50 MB | 121 ms |
 | PixPin 3.6.6 | 66 MB | 31 MB | 142 ms |
 | Greenshot 1.3.328 | 4 MB | 16 MB | 252 ms |
@@ -117,7 +117,7 @@ Select an area and choose **Recognize text**, or press Ctrl+O: the text appears 
 
 **How do I take a long screenshot?**
 
-Select the area and press Ctrl+L: sniplite scrolls the page for you and stitches it as it goes. Click the status text on the bar to pause or resume, or scroll the page yourself. A strip beside the area shows the result so far. Enter copies it and Esc cancels; you can also save it, pin it or read its text.
+Select the area and press Ctrl+L: snipgo scrolls the page for you and stitches it as it goes. Click the status text on the bar to pause or resume, or scroll the page yourself. A strip beside the area shows the result so far. Enter copies it and Esc cancels; you can also save it, pin it or read its text.
 
 Click the pencil on the long screenshot bar to edit the stitched image. Use the wheel to pan vertically and hold Shift to pan horizontally. Changing the view merges its annotations into the working copy, so Undo applies to the current view. Saving keeps the full image dimensions.
 
@@ -129,15 +129,15 @@ Select the area and press Ctrl+Shift+R: a small bar appears with the elapsed tim
 
 **How do I pick a color?**
 
-Open the color picker from the tray menu or run `sniplite pick`. Its shortcut is unset by default. To use F2, assign it in **Settings → Hotkeys**. Click to copy a color and keep picking. Shift switches between `#RRGGBB` and `R, G, B`. Esc or a right click closes it. During a capture, C copies the color under the cursor. Built-in editor shortcuts can be reassigned in Settings → Hotkeys → Built-in shortcuts.
+Open the color picker from the tray menu or run `snipgo pick`. Its shortcut is unset by default. To use F2, assign it in **Settings → Hotkeys**. Click to copy a color and keep picking. Shift switches between `#RRGGBB` and `R, G, B`. Esc or a right click closes it. During a capture, C copies the color under the cursor. Built-in editor shortcuts can be reassigned in Settings → Hotkeys → Built-in shortcuts.
 
 **Where are my captures saved?**
 
-Ctrl+S opens the save dialog in the folder you last saved to; the first time, or if that folder is gone, in the default save location if you changed it, else in Pictures. Quick captures (Shift+F1) go straight into the default save location, which is the desktop until you change it on the Capture page of Settings. Tick "Also save each capture as a file" there, and every capture you copy or pin goes into that folder too. Under File name format, on the same page, you pick how the files are named, from a few patterns with the date and time. Tick "Start the file name with:" below it, and each name begins with the program whose window you captured, as in `Obsidian_sniplite_2026-12-03_10-15-00.png`, or with that window's title, as you choose in the list under it.
+Ctrl+S opens the save dialog in the folder you last saved to; the first time, or if that folder is gone, in the default save location if you changed it, else in Pictures. Quick captures (Shift+F1) go straight into the default save location, which is the desktop until you change it on the Capture page of Settings. Tick "Also save each capture as a file" there, and every capture you copy or pin goes into that folder too. Under File name format, on the same page, you pick how the files are named, from a few patterns with the date and time. Tick "Start the file name with:" below it, and each name begins with the program whose window you captured, as in `Obsidian_snipgo_2026-12-03_10-15-00.png`, or with that window's title, as you choose in the list under it.
 
 **What if the hotkeys get in the way of a game?**
 
-On the Hotkeys page of Settings, tick "Leave the hotkeys to full-screen apps (like games)": while a program that fills its screen is in front, sniplite lets go of its hotkeys and the keys reach that program; they come back when you switch away. Programs that do not run full screen can be added under "Leave the hotkeys to": click Manage, then New to type a file name such as `game.exe`, or Browse to pick the program. Or choose Disable hotkeys in the tray menu: every hotkey is let go until you choose it again.
+On the Hotkeys page of Settings, tick "Leave the hotkeys to full-screen apps (like games)": while a program that fills its screen is in front, snipgo lets go of its hotkeys and the keys reach that program; they come back when you switch away. Programs that do not run full screen can be added under "Leave the hotkeys to": click Manage, then New to type a file name such as `game.exe`, or Browse to pick the program. Or choose Disable hotkeys in the tray menu: every hotkey is let go until you choose it again.
 
 **How much memory does it use?**
 
@@ -145,7 +145,7 @@ About 50 MB most of the time, nearly all of it held by the graphics driver, and 
 
 **Can it open straight into a capture, like QQ, and quit afterwards?**
 
-Tick "Capture on opening, quit when done" on the General page of Settings. Then opening sniplite starts a capture at once, and sniplite quits when it is done (after its pins are closed). Started with Windows, it still stays in the tray; hold Shift while opening it for Settings. `sniplite capture --once` does the same from the command line.
+Tick "Capture on opening, quit when done" on the General page of Settings. Then opening snipgo starts a capture at once, and snipgo quits when it is done (after its pins are closed). Started with Windows, it still stays in the tray; hold Shift while opening it for Settings. `snipgo capture --once` does the same from the command line.
 
 **What does it leave on my computer?**
 
@@ -153,19 +153,19 @@ It needs no administrator rights and does not touch the registry. Changing a set
 
 **How do I change the language?**
 
-sniplite follows the language of Windows. To use another, open Settings from the tray icon and pick it under Language.
+snipgo follows the language of Windows. To use another, open Settings from the tray icon and pick it under Language.
 
 **How do I update?**
 
-Once a day sniplite asks GitHub whether there is a newer version. If there is, a notification appears at the bottom right, and opens the update page. Updates use the installer from the official GitHub release. You can also download it from Releases. Only the version number is checked and nothing is uploaded; you can turn this off in Settings. The portable versions do not look for updates: get the new one from [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
+Once a day snipgo asks GitHub whether there is a newer version. If there is, a notification appears at the bottom right, and opens the update page. Updates use the installer from the official GitHub release. You can also download it from Releases. Only the version number is checked and nothing is uploaded; you can turn this off in Settings. The portable versions do not look for updates: get the new one from [Releases](https://github.com/MrTangLuyao/sniplite/releases/latest).
 
 **How do I uninstall it?**
 
-Click "Uninstall sniplite" in the sniplite folder of the Start menu. The program, its settings and its shortcuts are removed.
+Click "Uninstall snipgo" in the snipgo folder of the Start menu. The program, its settings and its shortcuts are removed.
 
 **Is there a command line?**
 
-Yes. Run `sniplite help` to see it.
+Yes. Run `snipgo help` to see it.
 
 ## Settings
 
@@ -181,7 +181,7 @@ Install [w64devkit](https://github.com/skeeto/w64devkit) (or another MinGW-w64),
 
 ## Third-party open source
 
-sniplite itself uses nothing but the system libraries of Windows. The optional text recognition module is the work of others, passed on unchanged with their licenses (they, or links to them, are in the module's `ocr` folder and on the [module's release page](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)):
+snipgo itself uses nothing but the system libraries of Windows. The optional text recognition module is the work of others, passed on unchanged with their licenses (they, or links to them, are in the module's `ocr` folder and on the [module's release page](https://github.com/MrTangLuyao/sniplite/releases/tag/ocr-2)):
 
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.26.0, Copyright (c) Microsoft Corporation, MIT License
 - The [Microsoft Visual C++](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files) runtime 14.51.36247 that ONNX Runtime needs (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`), Copyright (c) Microsoft Corporation, not open source: redistributed under Microsoft's [license terms](https://visualstudio.microsoft.com/license-terms/)

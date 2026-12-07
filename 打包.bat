@@ -3,14 +3,14 @@ setlocal
 cd /d "%~dp0"
 call :toolchain
 if errorlevel 1 exit /b 1
-for /f "tokens=3" %%v in ('findstr /C:"#define SNIPLITE_VERSION" src\common.h') do set V=%%v
+for /f "tokens=3" %%v in ('findstr /C:"#define SNIPGO_VERSION" src\common.h') do set V=%%v
 set V=%V:L"=%
 set V=%V:"=%
 if not exist build\dist mkdir build\dist
 rem the release build checks this repo for updates, and lands in dist ready to upload
-set "SNIPLITE_UPDATE_REPO=/suskart/sniplite"
-set "SNIPLITE_OUT=build\dist\sniplite_%V%_portable_x64.exe"
-echo [build] compiling sniplite %V% (update check: suskart/sniplite)...
+set "SNIPGO_UPDATE_REPO=/suskart/snipgo"
+set "SNIPGO_OUT=build\dist\snipgo_%V%_portable_x64.exe"
+echo [build] compiling snipgo %V% (update check: suskart/snipgo)...
 call build.bat
 if errorlevel 1 (
   echo [error] build failed. see the messages above.
